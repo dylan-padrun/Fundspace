@@ -120,3 +120,13 @@ Dieser Code ist ein kurzlebiger Technikversuch, kein Produktionsserver. Er erfü
 ### Angepasster Entscheid
 
 Die verfügbaren Funde rechtfertigen **einen begrenzten technischen Spike**, aber **keinen Wechselentscheid**. React/Vite lieferte einen kleinen statischen Build und das API-Grundgerüst arbeitet offline. Die Browserprüfung und der gleichwertige Streamlit-Vergleich fehlen. Der nächste sinnvolle Schritt wäre, die beiden Fehlschläge des vorhandenen Testbestands zu klären und unter einer Umgebung mit installierbaren Browserbibliotheken je Frontend den gleichen isolierten Nutzerweg sowie die gleiche Datensatzgrösse zu messen. Dafür ist eine Umgebung mit Administratorrechten für Chromium-Bibliotheken erforderlich. Ein lokales Git-Repository existiert nun, enthält jedoch nur den erstmalig eingebrachten Projektstand und keine rekonstruierte frühere Commit-Historie.
+
+## Nachprüfung der zwei Testfehler
+
+Beide Fehlschläge stammten aus Erwartungen in der Regressionstestsuite, die nicht mehr zum aktuellen Vertrag passten. Der aktuelle Export schreibt «Anbieter» und «Profiltext-Prüfsumme» zusätzlich in das technische Bewertungsblatt. Der Exportcode und das vereinbarte Modell waren damit konsistent; der Test erwartete noch die 13 Spalten des älteren Formats. Die beschädigte JSON-Datei gehört zu einer ausdrücklich historischen Legacy-Fixture. Der Importer kann diesen beschädigten Arbeitsstand nicht laden und bricht mit ValueError ab, bevor er etwas überschreibt. Das bewahrte Fail-closed-Verhalten war korrekt; die Testzeile verlangte fälschlich eine stille Rückkehr.
+
+Ich habe ausschliesslich diese beiden Testverträge aktualisiert. Der Test des technischen Bewertungsblatts erwartet jetzt alle 15 aktuellen Spalten. Der Legacy-Test erwartet den Fehler auch beim Importaufruf und prüft anschliessend, dass die beschädigte Datei unverändert ist.
+
+**Nachprüfung:** kompletter Lauf aus tests/ und work/phasec/test_api.py, 381 Tests bestanden in 67,09 Sekunden. Echte HTTP-Übertragungen bleiben durch die bestehende Testsuite blockiert. Der React-Produktionsbuild war erfolgreich. Die Chromium-Browserprobe bleibt durch fehlendes libnspr4 blockiert. Für die Installation über apt fehlen dieser Umgebung Rechte auf /var/lib/apt/lists/partial. Der bestehende Full-Stack-Browservergleich ist damit weiter offen.
+
+**Checkpoint:** lokaler Git-Commit nach Prüfung der beiden Testkorrekturen folgt separat; keine Veröffentlichung und kein Push.

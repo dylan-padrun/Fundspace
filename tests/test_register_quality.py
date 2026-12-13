@@ -109,7 +109,8 @@ def test_sidebar_check_time():
 def test_corrupt_checkpoint_fails_closed(local):
     p=job(); (p/'state.json').write_text('{broken',encoding='utf8')
     with pytest.raises(ValueError): core.state(p)
-    run(p); assert (p/'state.json').read_text()=='{broken'
+    with pytest.raises(ValueError): run(p)
+    assert (p/'state.json').read_text()=='{broken'
 
 
 def test_move_within_selected_area(local,monkeypatch):

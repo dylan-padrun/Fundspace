@@ -77,7 +77,7 @@ def test_status_order_and_legacy_metadata(tmp_path,monkeypatch):
     core.store_assessment_failure(by_name['E'],PROFILE,'Testfehler')
     assert [r[4] for r in core.rows(s,PROFILE)]==list(ai.rules.STATUS_ORDER)
     w=load_workbook(io.BytesIO(core.export(p,PROFILE,snapshot=s)))
-    assert [c.value for c in w['Bewertungen'][1]]==['Kennung','Profil-ID','PDF-Version','Status','Begründung','Modell','Modell-Digest','Regelversion','Zeitpunkt','Grundlagenhash','Gültigkeit','KI-Diagnose','Weitere Abklärung']
+    assert [c.value for c in w['Bewertungen'][1]]==['Kennung','Profil-ID','PDF-Version','Status','Begründung','Modell','Modell-Digest','Regelversion','Zeitpunkt','Grundlagenhash','Gültigkeit','KI-Diagnose','Weitere Abklärung','Anbieter','Profiltext-Prüfsumme']
     assert all(c.data_type=='s' for c in w['Ergebnisse']['E'][1:])
     assert not any(c.value in ('Alter Beleg','Zitat',99) for sheet in (w['Ergebnisse'],w['Bewertungen']) for row in sheet for c in row)
     assert by_name['F']['assessments']['p']['score']==99
