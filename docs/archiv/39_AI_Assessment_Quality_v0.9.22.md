@@ -4,7 +4,7 @@
 
 ## 1. Prüfgrundlage und fachliches Ziel
 
-- Massgebend: `docs/18_Qualitative_Assessment_v0.9.5.md`, `docs/20_Assessment_Refinement_v0.9.7.md`, `docs/21_Reference_Catalogue_v0.9.7.md`, `docs/37_Security_Code_Review_v0.9.21.md` (AI-01), `docs/38_Security_Corrections_v0.9.21-rc.2.md` (SEC-03).
+- Massgebend: `docs/archiv/18_Qualitative_Assessment_v0.9.5.md`, `docs/archiv/20_Assessment_Refinement_v0.9.7.md`, `docs/21_Reference_Catalogue_v0.9.7.md`, `docs/daten-und-sicherheit/37_Security_Code_Review_v0.9.21.md` (AI-01), `docs/daten-und-sicherheit/38_Security_Corrections_v0.9.21-rc.2.md` (SEC-03).
 - Tatsächlich ausgeführter Vertrag: `src/fundspace/services/ai.py` (`SYSTEM`, `SCHEMA`, `evidence_fields`, `evaluate`, `_verified_generate`, `validate`, `run_batch`) und `assessment_rules.py` (`exclusion`, `RULE_VERSION`).
 - Fachkontext: Projekt-Fundraising-Unterlagen, Sponsoring-Dossier, Leitfaden, Strategie und Vereinsprofil; insbesondere kinderbezogene Kulturvermittlung, plausible Unternehmenssponsoren auch ohne bekannte Förderhistorie, keine kinderunverträglichen Partnerschaften. Das tatsächliche Vereinsprofil enthält die bestehende Triggerformulierung der Kinderschutzregel. Keine privaten Dokumente, Namen, Registerdaten oder Kontaktdaten in den Testkatalog oder Runner übernommen. Das Testprofil ist fiktiv und entspricht dem bestehenden Referenzkatalog; es bildet nicht jedes reale Vereinsprofil ab.
 - Ältere Dokumente, die numerische Geldgeberscores fordern, sind fachlich überholt. Sie werden in diesem Paket nicht geändert; Konsolidierung folgt separat im separat freizugebenden Aufräumpaket.

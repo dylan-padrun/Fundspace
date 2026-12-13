@@ -3,9 +3,9 @@
 **Stand** 13. Dezember 2026 · **Ausgangsstand** v0.9.22-rc.2 gemäss Branding, einschliesslich der vorliegenden Änderungen an OpenAI und KI-Einzelseite  
 **Status** Phase A ist abgenommen. Phase B: Variante B als Einstieg und Variante A für neue Recherchen gewählt. Phase C wurde freigegeben; der Wechsel zu React/FastAPI ist ausdrücklich beauftragt. Phase D läuft; praktische Browser- und Windows-Abnahme sowie Produktivfreigabe sind offen.
 
-[Vorhandener UX-Review mit vier Beispielansichten](44_Fundspace_UX_Entwurf.html) · [Projektregeln](../AGENTS.md) · [MVP-Anforderungen](04_MVP_Requirements.md) · [Git-Workflow](11_Git_Workflow.md)
+[Vorhandener UX-Review mit vier Beispielansichten](frontend/44_Fundspace_UX_Entwurf.html) · [Projektregeln](../AGENTS.md) · [MVP-Anforderungen](04_MVP_Requirements.md) · [Git-Workflow](11_Git_Workflow.md)
 
-**Fortschritt:** [Phase A ist abgenommen](44A_Funktionsinventar_und_Nutzerwege.md). [Phase B: Variante B als Einstieg, A für neue Recherchen](44B_Designvergleich.md). Phase C ist freigegeben und Phase D in Umsetzung. Für das Redesign ersetzt der bestätigte Hinweis zu sensiblen PDF-Inhalten die frühere Vorgabe einer prüfbaren Textvorschau. Der bewusste Start samt Angaben zu Übermittlung und Kosten bleibt massgebend.
+**Fortschritt:** [Phase A ist abgenommen](frontend/44A_Funktionsinventar_und_Nutzerwege.md). [Phase B: Variante B als Einstieg, A für neue Recherchen](frontend/44B_Designvergleich.md). Phase C ist freigegeben und Phase D in Umsetzung. Für das Redesign ersetzt der bestätigte Hinweis zu sensiblen PDF-Inhalten die frühere Vorgabe einer prüfbaren Textvorschau. Der bewusste Start samt Angaben zu Übermittlung und Kosten bleibt massgebend.
 
 **Plattformentscheid, 13. Dezember 2026:** Der Nutzer hat Windows als einzig unterstütztes Betriebssystem festgelegt. macOS-/Linux-Produktstarts und deren Launcher werden entfernt; die Linux-Entwicklungsumgebung darf weiterhin Tests ausführen. Datenpfad und Credential Manager bleiben Windows-kompatibel.
 
@@ -93,7 +93,7 @@ Zeige je Variante Einrichtung, Übersicht, neue Recherche, Fortschritt, Pause, E
 
 ## Phase D – Schrittweise Umsetzung nach Technologieentscheid
 
-Der Nutzer hat am 13. Dezember 2026 den Wechsel zu React/FastAPI ausdrücklich freigegeben. Der erste Umsetzungsschritt und seine Grenzen sind in [44D](44D_Beginn_Frontend_Migration.md) dokumentiert.
+Der Nutzer hat am 13. Dezember 2026 den Wechsel zu React/FastAPI ausdrücklich freigegeben. Der erste Umsetzungsschritt und seine Grenzen sind in [44D](frontend/44D_Beginn_Frontend_Migration.md) dokumentiert.
 
 1. Freigegebenes Designsystem und Navigation aufbauen. Bestehende Version als funktionsfähigen Rückweg erhalten. Bei Verbleib auf Streamlit die gleichen Nutzerwege dort verbessern.
 2. Recherchekontext, Pausenstatus und Exportbezeichnungen zuerst korrigieren. Anschliessend Einstieg, Einrichtung, Assistent, Fortschritt, Suche und manuelle Ergänzungen übernehmen.

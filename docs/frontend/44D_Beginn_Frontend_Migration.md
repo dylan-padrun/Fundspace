@@ -4,6 +4,10 @@
 
 **Freigabe:** Der Nutzer hat den vollständigen Wechsel ausdrücklich freigegeben und Git-Versionierung als Rückweg bestätigt. Die Anwendung verwendet weiter die bestehende Python-Service-, SQLite- und Credential-Manager-Schicht. In dieser Umsetzung wurden keine produktiven Arbeitsdaten geöffnet oder verändert und keine Register-, Zefix- oder Modellabfrage durchgeführt.
 
+**Rückmeldung nach der Umstellung auf Windows (a77b799)**
+
+Der Nutzer hat den erfolgreichen Start unter Windows bestätigt. Die Tabelle unten dokumentiert die vorherige technische Prüfung. Die vollständigen Nutzerwege und der Zugriff auf den Credential Manager bleiben offen.
+
 ## Umgesetzt
 
 - React, TypeScript und Vite bilden die neue Oberfläche; FastAPI stellt den gebauten Client am selben lokalen Server bereit. Der Laufzeitstart benötigt kein Node.js.

@@ -1,6 +1,6 @@
 # Fundspace · Phase A zur Abnahme
 
-**Entscheidungsgrundlage zu [Arbeitspaket 44](44_UX_Redesign_Frontend_Migration.md)** · Projektstand laut Anwendung 0.9.22-rc.2 · fachlich abgenommen. Der Nutzerentscheid zum OpenAI-Hinweis und die drei Entwürfe stehen im [Designvergleich](44B_Designvergleich.md).
+**Entscheidungsgrundlage zu [Arbeitspaket 44](../44_UX_Redesign_Frontend_Migration.md)** · Projektstand laut Anwendung 0.9.22-rc.2 · fachlich abgenommen. Der Nutzerentscheid zum OpenAI-Hinweis und die drei Entwürfe stehen im [Designvergleich](44B_Designvergleich.md).
 
 **Spätere Plattformentscheidung:** Ab 13. Dezember 2026 ist Windows das einzige unterstützte Produktbetriebssystem. Die in dieser historischen Bestandsaufnahme genannten Unix-Launcher beschreiben den damaligen Quellstand; sie sind in Phase D entfernt.
 
@@ -19,7 +19,7 @@ Wer aus einer geöffneten Recherche zur Bewertung wechselt, soll vor jeder weite
 
 Der aktuelle Quellstand bestätigt die vier Hauptlaschen, fünf Rechercheschritte, aktive SQLite-Speicherung, KI-Einzelseite und optionale OpenAI-Verarbeitung des [Vorberichts](44_Fundspace_UX_Entwurf.html). Der erste Einstieg richtet sich nach Sitzungszustand. Beim erfolgreichen Downloadstart wechselt Fundspace **bereits** in das richtige Auftragsdetail. Der kritische Übergang liegt danach. Eine chronologische Änderungsliste seit dem Review lässt sich ohne Git-Historie nicht ableiten.
 
-Massgeblich sind die [Projektregeln](../AGENTS.md) und die aktuellen Ergänzungen zu den [MVP-Anforderungen](04_MVP_Requirements.md). AK-003 beschreibt eine überholte Vorauswahl. Heute beginnt die Auswahl leer und verlangt mindestens eine Rechtsform. Angaben zu Scores, JSON-Arbeitsdateien, Sidebar und KI-Wizard sind historisch. Die README-Überschrift nennt 0.9.20-rc.2, ihr Abschnitt zum Entwicklungsstand und die Wortmarken-Konfiguration nennen 0.9.22-rc.2. Ein fachlicher Widerspruch zum übertragenen Profiltext ist unter «Entscheidungen» aufgeführt.
+Massgeblich sind die [Projektregeln](../../AGENTS.md) und die aktuellen Ergänzungen zu den [MVP-Anforderungen](../04_MVP_Requirements.md). AK-003 beschreibt eine überholte Vorauswahl. Heute beginnt die Auswahl leer und verlangt mindestens eine Rechtsform. Angaben zu Scores, JSON-Arbeitsdateien, Sidebar und KI-Wizard sind historisch. Die README-Überschrift nennt 0.9.20-rc.2, ihr Abschnitt zum Entwicklungsstand und die Wortmarken-Konfiguration nennen 0.9.22-rc.2. Ein fachlicher Widerspruch zum übertragenen Profiltext ist unter «Entscheidungen» aufgeführt.
 
 ## Funktionsmatrix
 

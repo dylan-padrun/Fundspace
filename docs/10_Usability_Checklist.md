@@ -87,7 +87,7 @@ Stand 0.7.0: 14 Fach-/Hilfsfunktionstests bestanden; zwei AppTest-Fälle vorhand
 - Browserprüfung: alle Seiten sowie sieben KI-Schritte bei normaler und schmaler Arbeitsfläche, Tastaturbedienung, Zoom, nicht abgeschnittene Metriklabels und lesbare Statusanzeigen prüfen. Noch offen.
 
 ## Gültige Navigation ab v0.9.10
-Die obere Navigation ersetzt die Sidebar. Recherche-Laschen, Systemstatus in der Fussleiste, Rechtsformen als Chips und Textauswahl gemäss [v0.9.10](24_Navigation_UI_Simplification_v0.9.10.md). Abweichende historische Layoutregeln sind ersetzt. Browser-/Windows-Abnahme bleibt erforderlich.
+Die obere Navigation ersetzt die Sidebar. Recherche-Laschen, Systemstatus in der Fussleiste, Rechtsformen als Chips und Textauswahl gemäss [v0.9.10](oberflaeche/24_Navigation_UI_Simplification_v0.9.10.md). Abweichende historische Layoutregeln sind ersetzt. Browser-/Windows-Abnahme bleibt erforderlich.
 
 ## Header ab v0.9.15
-Massgebend ist der freigegebene [klassische Header](30_Classic_Navigation_v0.9.15.md): Wortmarke ohne Untertitel, kompakte vier Hauptlaschen mit 16 px Abstand und blauer Unterstreichung der aktiven Lasche. Sekundäre Recherche-Laschen mit heller aktiver Fläche. Keine verteilten Navigationsgruppen. Tastaturfokus, Umbruch bei kleiner Fensterbreite und bestehende Arbeitszustände sind bei der Browserabnahme zu prüfen.
+Massgebend ist der freigegebene [klassische Header](oberflaeche/30_Classic_Navigation_v0.9.15.md): Wortmarke ohne Untertitel, kompakte vier Hauptlaschen mit 16 px Abstand und blauer Unterstreichung der aktiven Lasche. Sekundäre Recherche-Laschen mit heller aktiver Fläche. Keine verteilten Navigationsgruppen. Tastaturfokus, Umbruch bei kleiner Fensterbreite und bestehende Arbeitszustände sind bei der Browserabnahme zu prüfen.

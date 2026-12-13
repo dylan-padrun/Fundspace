@@ -2,7 +2,7 @@
 
 **Stand** 13. Dezember 2026 · **Entscheidungsgrundlage** Phase A und abgenommene Richtung B mit geführter Recherche A · **Status** Untersuchung abgeschlossen, React/FastAPI-Versuch im Zielstack noch offen.
 
-[Arbeitspaket 44](44_UX_Redesign_Frontend_Migration.md) · [Funktionsinventar Phase A](44A_Funktionsinventar_und_Nutzerwege.md) · [Designvergleich Phase B](44B_Designvergleich.md)
+[Arbeitspaket 44](../44_UX_Redesign_Frontend_Migration.md) · [Funktionsinventar Phase A](44A_Funktionsinventar_und_Nutzerwege.md) · [Designvergleich Phase B](44B_Designvergleich.md)
 
 ## Empfehlung
 

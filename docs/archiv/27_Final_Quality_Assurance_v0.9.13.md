@@ -53,4 +53,4 @@ Der Katalog enthält 80 eindeutige Fälle mit gültigen Kategorien. 10 determini
 | Git | Vollständige Historie beibehalten; keine privaten Arbeitsdateien in Release. Statische Pfad-/Secret-Mustersuche ist kein vollständiges Sicherheitsaudit. |
 
 ## Freigabe
-RC, keine Produktivfreigabe. Praktische Abnahme siehe [28_Produktivabnahme_Roadmap.md](28_Produktivabnahme_Roadmap.md). Kein endgültiger Tag v1.0 ohne ausdrückliche Freigabe nach Abschluss der erforderlichen Prüfungen bzw. dokumentierter Risikoakzeptanz.
+RC, keine Produktivfreigabe. Praktische Abnahme siehe [28_Produktivabnahme_Roadmap.md](../28_Produktivabnahme_Roadmap.md). Kein endgültiger Tag v1.0 ohne ausdrückliche Freigabe nach Abschluss der erforderlichen Prüfungen bzw. dokumentierter Risikoakzeptanz.
