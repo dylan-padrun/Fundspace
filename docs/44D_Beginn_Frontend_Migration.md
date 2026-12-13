@@ -10,6 +10,7 @@
 - `Starten.bat` und `start.sh` starten FastAPI auf `127.0.0.1:8501`; die Adresse wird angezeigt und der Browser wird nicht automatisch geöffnet. `Starten.command` verwendet weiterhin `start.sh`.
 - Beim Start wird die vorhandene Datenmigration ausgeführt. Eine exklusive Sperre verhindert parallele Instanzen im selben Datenordner; Integritätsprüfung und Schreibaktionen bleiben in der vorhandenen Storage-Schicht.
 - Die Recherche bietet fünf Schritte, amtliche Gemeinde- und Rechtsformauswahl, manuelle Trefferzählung, Umfangsauswahl und ausdrücklichen Downloadstart. Geänderte Kriterien verwerfen Zählergebnis und Freigabe. Externe Abfragen bleiben manuell und laufen durch `request_control`.
+- Gemeinde- und Rechtsformlisten sind lokal durchsuchbar. Suchen filtert die Anzeige, ändert keine gespeicherte Auswahl und löst keinen externen Abruf aus.
 - Rechercheübersicht, Suche, Statusfilter, Fortschritt, Pause/Fortsetzung, manuelle Organisationsergänzung und XLSX-Export verwenden vorhandene Import-, Speicher- und Exportfunktionen. Ergebnisansichten werden in Seiten zu höchstens 50 Einträgen angezeigt.
 - Vereinsprofile können lokal mit textlesbarem PDF angelegt und bearbeitet werden. Die Kennung bleibt beim Bearbeiten erhalten; Profilversionen und Bewertungshistorie folgen dem Storage-Vertrag. Die Oberfläche zeigt keine PDF-Auszüge und weist darauf hin, keine sensiblen Daten einzuschliessen.
 - Bewertungsumfang, manuelle KI-Auslösung, Ollama-/OpenAI-Auswahl, Modellwahl und Schlüsselverwaltung sind angebunden. Vor dem Start zeigt die Oberfläche die Anzahl der Kandidaten; sie sendet keinen Profil- oder PDF-Auszug zur Vorschau. Fortschritt und Bewertungskategorien werden im Analysebereich angezeigt.
@@ -23,9 +24,10 @@
 | React/TypeScript `npm run typecheck` | bestanden |
 | Vite `npm run build` | bestanden; JS 246,48 kB (gzip 76,23 kB), CSS 5,68 kB (gzip 1,84 kB) |
 | API- und Starttests | 10 bestanden; Ursprungsschutz, Mehrinstanzsperre, statische Auslieferung, Auswahlbindung, manuelle Ergänzung, XLSX-Spalten, Profile, Bewertungsübersicht und manuelle Wiederaufnahme nach Neustart |
+| Isolierter lokaler Start | Startseite, JS-Bundle, SQLite-Health und Rechercheübersicht HTTP 200; fremder Host HTTP 403; frischer temporärer Datenordner, keine echten Dienste |
 | Shell-Syntax, Python-Kompilierung und `git diff --check` | bestanden |
 | Vollständiger Python-Testbestand | 387 bestanden in 80,86 s |
-| Browser-/Tastatur-/Zoomprüfung | nicht ausgeführt: Chromium kann wegen fehlender Systembibliotheken nicht starten; Systempakete werden hier nicht installiert |
+| Browser-/Tastatur-/Zoomprüfung | nicht ausgeführt: Chromium startet wegen fehlendem `libnspr4.so` nicht; Systembibliotheken werden hier nicht installiert |
 | Windows/macOS/Linux-Start und Credential Manager | nicht ausgeführt |
 | Live-Register, echte Ollama-/OpenAI-Inferenz | nicht ausgeführt |
 

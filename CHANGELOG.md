@@ -2,10 +2,13 @@
 
 ## Unveröffentlicht – Arbeitspaket 44, Phase D: React/FastAPI-Umstellung
 - Lokalen Startpfad von Streamlit auf React/TypeScript mit FastAPI umgestellt. Start unter `127.0.0.1:8501`, SQLite-Migrationsprüfung und Instanzsperre bleiben aktiv. Streamlit-Code und Abhängigkeit bleiben vorläufig als technischer Rückweg.
+- Gemeinde- und Rechtsformauswahl durchsuchbar gemacht. Die Suche filtert nur die Anzeige; vorhandene Auswahl bleibt erhalten, und es wird kein Registerabruf ausgelöst.
+- Vereinsprofil-Formular wird beim Wechsel zwischen Anlegen und Bearbeiten sauber zurückgesetzt; ein nicht lesbarer Status des System-Schlüsselbunds wird nicht fälschlich als fehlender OpenAI-Schlüssel dargestellt.
 - Rechercheübersicht und Ergebnislisten mit Suche/Statusfilter, Fortschrittsanzeige, manueller Wiederaufnahme nach Neustart, Ergebnispaginierung, Profilverwaltung, KI-Auswahl/Start/Übersicht und Einstellungen an die bestehende Speicher- und Service-Schicht angebunden. KI-Vorschau zeigt nur Mengen und übermittelt keine PDF- oder Organisationsauszüge.
 - TypeScript-Prüfung und Vite-Build bestanden. API-/Starttests: 10 bestanden. Nach Anpassung von drei veralteten Launcher-Erwartungen an den freigegebenen Webstart: vollständige Python-Suite 387 bestanden (80,86 s).
+- Isolierter lokaler Start mit frischem temporärem Datenordner: Startseite, JS-Bundle, SQLite-Health und leere Rechercheübersicht je HTTP 200; fremder Host mit HTTP 403 zurückgewiesen. Keine echten Dienste kontaktiert.
 - `git diff --check`, Shell-Syntax und Python-Kompilierung bestanden. Keine Register-, Zefix- oder KI-Live-Abfrage und keine produktiven Arbeitsdaten geöffnet.
-- Technischer Git-Checkpoint: `99188a6`. Browser-/Tastatur-/Zoom- und Plattformprüfung offen; Chromium startet in der Prüfumgebung wegen fehlender Systembibliotheken nicht. Noch keine Benutzerabnahme, kein RC-Tag und kein Push.
+- Technische Git-Checkpoints: `99188a6` und nachfolgende UI-Korrektur. Browser-/Tastatur-/Zoom- und Plattformprüfung offen; Chromium kann mangels `libnspr4.so` nicht starten. Noch keine Benutzerabnahme, kein RC-Tag und kein Push.
 
 ## Unveröffentlicht – Meine Recherchen (UI-Paket 3)
 - Übersicht mit Gemeinde, Datum, Anzahl gespeicherter Organisationen, Status, Suche und Statusfilter. Auswahl und Rückkehr zur Übersicht erhalten die Filter. Nach Downloadstart öffnet sich direkt die Detailansicht. Excel wird erst dort vorbereitet. Die Übersicht liest Metadaten und zählt gespeicherte Einträge in SQLite ohne Schemaänderung.
