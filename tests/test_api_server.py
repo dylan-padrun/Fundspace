@@ -11,6 +11,7 @@ from fundspace.storage.migration import migrate
 
 @pytest.fixture
 def local_api(tmp_path, monkeypatch):
+    monkeypatch.setattr("fundspace.platform_support.require_windows", lambda: None)
     monkeypatch.setattr(core, "ROOT", tmp_path)
     migrate(tmp_path)
     with TestClient(app, base_url="http://127.0.0.1", headers={"origin":"http://127.0.0.1"}) as client:

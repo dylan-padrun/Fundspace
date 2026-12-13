@@ -17,6 +17,8 @@ except ImportError:
 @unittest.skipUnless(AppTest, 'Streamlit fehlt')
 class ResearchOverview(unittest.TestCase):
     def setUp(self):
+        from fundspace import platform_support
+        self.replace(platform_support, 'require_windows', lambda: None)
         folder = TemporaryDirectory()
         self.addCleanup(folder.cleanup)
         self.replace(core, 'ROOT', Path(folder.name))

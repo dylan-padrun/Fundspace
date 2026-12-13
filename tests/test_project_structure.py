@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def test_root_launchers_and_package_layout():
     assert not list(ROOT.glob('*.py'))
+    assert not any((ROOT / name).exists() for name in ('install.sh', 'start.sh', 'Installieren.command', 'Starten.command'))
     for folder in ('ui', 'services', 'storage', 'design'):
         assert (ROOT / 'src' / 'fundspace' / folder / '__init__.py').is_file()
     install = (ROOT / 'Installieren.bat').read_text()

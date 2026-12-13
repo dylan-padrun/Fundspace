@@ -34,6 +34,7 @@ _COUNT_CONFIRMATIONS: dict[str, tuple[str, int, float]] = {}
 @asynccontextmanager
 async def _single_instance(app):
     """Keep another Fundspace frontend from writing the same database."""
+    platform_support.require_windows()
     from fundspace.platform_support import private_dir, private_file
     private_dir(core.ROOT)
     lock_path = core.ROOT / "server.lock"

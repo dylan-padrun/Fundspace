@@ -1,11 +1,13 @@
-# 44 – Arbeitspaket Fundspace UX-Redesign und mögliche Frontend-Migration
+# 44 – Arbeitspaket Fundspace UX-Redesign und Frontend-Migration
 
 **Stand** 13. Dezember 2026 · **Ausgangsstand** v0.9.22-rc.2 gemäss Branding, einschliesslich der vorliegenden Änderungen an OpenAI und KI-Einzelseite  
-**Status** Ausgearbeiteter Auftrag zur Übergabe. Die Erstellung dieses Dokuments ist beauftragt. Designauswahl, Technologiewechsel, Umsetzung und Produktivfreigabe sind offen.
+**Status** Phase A ist abgenommen. Phase B: Variante B als Einstieg und Variante A für neue Recherchen gewählt. Phase C wurde freigegeben; der Wechsel zu React/FastAPI ist ausdrücklich beauftragt. Phase D läuft; praktische Browser- und Windows-Abnahme sowie Produktivfreigabe sind offen.
 
 [Vorhandener UX-Review mit vier Beispielansichten](44_Fundspace_UX_Entwurf.html) · [Projektregeln](../AGENTS.md) · [MVP-Anforderungen](04_MVP_Requirements.md) · [Git-Workflow](11_Git_Workflow.md)
 
-**Fortschritt:** [Phase A ist abgenommen](44A_Funktionsinventar_und_Nutzerwege.md). [Phase B liegt zur Auswahl vor](44B_Designvergleich.md). Für das Redesign ersetzt der bestätigte Hinweis zu sensiblen PDF-Inhalten die frühere Vorgabe einer prüfbaren Textvorschau. Der bewusste Start samt Angaben zu Übermittlung und Kosten bleibt massgebend.
+**Fortschritt:** [Phase A ist abgenommen](44A_Funktionsinventar_und_Nutzerwege.md). [Phase B: Variante B als Einstieg, A für neue Recherchen](44B_Designvergleich.md). Phase C ist freigegeben und Phase D in Umsetzung. Für das Redesign ersetzt der bestätigte Hinweis zu sensiblen PDF-Inhalten die frühere Vorgabe einer prüfbaren Textvorschau. Der bewusste Start samt Angaben zu Übermittlung und Kosten bleibt massgebend.
+
+**Plattformentscheid, 13. Dezember 2026:** Der Nutzer hat Windows als einzig unterstütztes Betriebssystem festgelegt. macOS-/Linux-Produktstarts und deren Launcher werden entfernt; die Linux-Entwicklungsumgebung darf weiterhin Tests ausführen. Datenpfad und Credential Manager bleiben Windows-kompatibel.
 
 ## Einstieg für das übernehmende Modell
 
@@ -19,7 +21,7 @@
 ## Quellen und Geltung
 
 - Lies docs/01–07 für Ziel, Prozesse, Akzeptanzkriterien, Daten, Architektur und Abhängigkeiten sowie docs/08–10 für Design, Interaktion und Usability. Beachte die späteren Regeln in AGENTS.md, README.md und docs/24–26, 29–30, 31–38, 41–43. Berücksichtige docs/22 und 28 für Schnittstellenschutz und Abnahme.
-- Prüfe die tatsächlichen Dateien unter src/fundspace/ und tests/ sowie Installations- und Startskripte aller Plattformen. Ältere Angaben zu Sidebar, KI-Wizard, JSONL und vier Bewertungskategorien sind überholt. Die README-Überschrift nennt einen älteren Stand. Widersprüche dokumentieren und fachlich klären.
+- Prüfe die tatsächlichen Dateien unter src/fundspace/ und tests/ sowie die Windows-Installations- und Startskripte. Frühere Cross-Platform-Dokumente bleiben historische Prüfberichte; sie begründen keine aktuelle Laufzeitunterstützung. Ältere Angaben zu Sidebar, KI-Wizard, JSONL und vier Bewertungskategorien sind überholt. Widersprüche dokumentieren und fachlich klären.
 - Kläre vor einer Änderung des OpenAI-Ablaufs die Formulierung «separat freigegebener Textauszug» in FR-009 gegenüber dem ausgelesenen PDF-Text in [Dokument 43](43_OpenAI_API.md) und der aktuellen Vorschau. Keine stillschweigende Erweiterung der Übermittlung.
 - Im übergebenen Arbeitsverzeichnis war kein Git-Repository erkennbar. Beim Start erneut prüfen. Fehlende Historie melden, kein Repository eigenmächtig initialisieren. Die mitgelieferte Windows-Umgebung war unter Linux nicht lauffähig. Der Vorbericht ist eine statische Analyse ohne Browserabnahme oder Lastmessung.
 
@@ -79,7 +81,7 @@ Zeige je Variante Einrichtung, Übersicht, neue Recherche, Fortschritt, Pause, E
 **Bevorzugter Kandidat zur Prüfung**
 
 - React, TypeScript und Vite für die Oberfläche. Tailwind CSS, shadcn/ui, Lucide und TanStack Table jeweils nach Bedarf, Lizenz, Barrierefreiheit und Wartbarkeit bewerten. Keine pauschale Installationsfreigabe.
-- Python/FastAPI als lokale Schnittstelle zu vorhandenen Services und SQLite. Prüfe, ob ausgelieferte statische Dateien ohne Node.js auf dem Zielgerät funktionieren. Lokalen Start über bestehende Skripte für Windows, macOS und Linux erhalten.
+- Python/FastAPI als lokale Schnittstelle zu vorhandenen Services und SQLite. Prüfe, ob ausgelieferte statische Dateien ohne Node.js auf dem Zielgerät funktionieren. Windows-Start über `Installieren.bat` und `Starten.bat` erhalten.
 - Wiederverwendung von services/, storage/, PDF-Verarbeitung, Export, Credential-Backends, Registerschutz und Bewertungsregeln durch Abhängigkeitsanalyse und Tests belegen. Trenne langlebige Auftragsdaten, flüchtige UI-Auswahl und explizite Startfreigaben. Keine Datenbankänderung voraussetzen.
 - Dokumentiere Schnittstellen für Kataloge, Suche, Zählung, Start, Status, Pause, Fortsetzung, Profile, Bewertungsfreigabe, Ergebnis und Export. Beschreibe Eingaben, Fehler, Versionsprüfung und Schutz vor Doppelstarts. Nur beobachtende Statusabfragen dürfen automatisch laufen.
 
@@ -96,7 +98,7 @@ Der Nutzer hat am 13. Dezember 2026 den Wechsel zu React/FastAPI ausdrücklich f
 1. Freigegebenes Designsystem und Navigation aufbauen. Bestehende Version als funktionsfähigen Rückweg erhalten. Bei Verbleib auf Streamlit die gleichen Nutzerwege dort verbessern.
 2. Recherchekontext, Pausenstatus und Exportbezeichnungen zuerst korrigieren. Anschliessend Einstieg, Einrichtung, Assistent, Fortschritt, Suche und manuelle Ergänzungen übernehmen.
 3. Profile, Einstellungen, Anbieterwahl und KI-Einzelseite mit Historie, Prüfhandlungen und Export abdecken. Optionale Erweiterungen nur im bestätigten Umfang übernehmen.
-4. Funktionsmatrix mit Nachweisen vervollständigen. Plattformtests, Update mit Sicherung und Rückkehr zur bisherigen Version an Testkopien durchführen. Niemals zwei Versionen gleichzeitig auf denselben aktiven Bestand schreiben lassen.
+4. Funktionsmatrix mit Nachweisen vervollständigen. Windows-Installation und -Start, Update mit Sicherung und Rückkehr zur bisherigen Version an Testkopien durchführen. Linux darf als Testhost dienen, ist aber keine unterstützte Laufzeitplattform. Niemals zwei Versionen gleichzeitig auf denselben aktiven Bestand schreiben lassen.
 5. Erst nach bestätigter Funktionsgleichheit und ausdrücklicher Abnahme über die Ablösung von Streamlit entscheiden. Keine automatische Entfernung des alten Frontends, keine vorweggenommene Versionsnummer oder Produktivfreigabe.
 
 ## Verbindliche Prüf- und Abnahmeliste für die Umsetzung
@@ -109,7 +111,7 @@ Der Nutzer hat am 13. Dezember 2026 den Wechsel zu React/FastAPI ausdrücklich f
 | Anbieter | Ollama als lokale Voreinstellung. Bei OpenAI Vorschau, Kosten, Trainingshinweis und höchstens zehn Anfragen pro bestätigtem Lauf. Keine automatische Wiederholung kostenpflichtiger Anfragen, kein Anbieterwechsel im Hintergrund. |
 | Excel | Je Bereich ein Download. Sechs sichtbare Nutzspalten, vollständiger konsistenter Stand, Herkunft, Teilstand, Formelschutz, korrekter Profilbezug und Prüfhandlung. Bei Fehler keine veraltete Datei anbieten. |
 | Bedienbarkeit | Schmale Fenster, Full HD, QHD, 4K und 100/200 % Zoom. Tastatur, Fokus, lange Namen, leere Listen, Fehler und Umbruch im echten Browser. Kontrast Text mindestens 4,5:1, Fokus und Eingaberahmen mindestens 3:1. |
-| Plattformen | Installation, lokaler Start, Beenden, Wiederöffnen, Schlüsselbund und Update unter Windows, macOS und Linux separat protokollieren. Keine externen Schriften oder Laufzeit-CDNs. |
+| Plattform | Windows-Installation, lokaler Start, Beenden, Wiederöffnen, Credential Manager und Update separat protokollieren. macOS-/Linux-Launcher und -Credential-Backends sind nicht Teil des Produktumfangs. Keine externen Schriften oder Laufzeit-CDNs. |
 | Praxistest | Richtige Recherche und richtiges Profil vor jedem Start, keine unbeabsichtigten externen Starts. Fehler und nicht ausgeführte Fälle einzeln ausweisen. |
 
 **Übergabeformat je Phase:** Ergebnisdateien und Einstiegspunkt, Änderungsumfang, Prüfumgebung, Soll/Ist je Test, offene Punkte, empfohlene Entscheidung und nächste Freigabe. Technische Checkpoints gemäss docs/11, sofern ein Repository vorliegt. Ein Konzept oder Prototyp ist keine Release-Abnahme.

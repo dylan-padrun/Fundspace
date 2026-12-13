@@ -5,7 +5,14 @@ import sys
 
 
 def main() -> int:
+    from fundspace.platform_support import require_windows
     from fundspace.storage.migration import main as prepare_storage
+
+    try:
+        require_windows()
+    except RuntimeError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
 
     if prepare_storage() != 0:
         return 1

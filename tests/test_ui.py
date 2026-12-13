@@ -10,6 +10,7 @@ APP = Path(__file__).resolve().parents[1] / 'src/fundspace/app.py'
 
 @pytest.fixture
 def app(tmp_path, monkeypatch):
+    monkeypatch.setattr('fundspace.platform_support.require_windows', lambda: None)
     monkeypatch.setattr(core,'ROOT',tmp_path)
     core.save(tmp_path/'catalogs.json',{'towns':[{'bfsId':3340,'name':'Rapperswil-Jona','canton':'SG'}], 'forms':[{'uid':'1','name':{'de':'Stiftung'}}]})
     core.save(tmp_path/'settings.json',{'user':'synthetic'})

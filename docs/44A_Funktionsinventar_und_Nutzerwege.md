@@ -2,6 +2,8 @@
 
 **Entscheidungsgrundlage zu [Arbeitspaket 44](44_UX_Redesign_Frontend_Migration.md)** · Projektstand laut Anwendung 0.9.22-rc.2 · fachlich abgenommen. Der Nutzerentscheid zum OpenAI-Hinweis und die drei Entwürfe stehen im [Designvergleich](44B_Designvergleich.md).
 
+**Spätere Plattformentscheidung:** Ab 13. Dezember 2026 ist Windows das einzige unterstützte Produktbetriebssystem. Die in dieser historischen Bestandsaufnahme genannten Unix-Launcher beschreiben den damaligen Quellstand; sie sind in Phase D entfernt.
+
 ## Empfehlung
 
 Wer aus einer geöffneten Recherche zur Bewertung wechselt, soll vor jeder weiteren Aktion dieselbe Recherche wiedererkennen. Das ist besonders wichtig, wenn zwei Listen aus derselben Gemeinde stammen oder eine frühere KI-Sitzung eine andere Auswahl enthält. Die erste Priorität gilt daher der Identität der Liste, der eindeutigen Startfreigabe und dem erkennbaren Inhalt der Excel-Datei. Alle drei Verbesserungen lassen sich unabhängig vom künftigen Frontend beurteilen.

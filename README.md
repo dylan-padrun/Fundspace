@@ -1,22 +1,20 @@
 # Fundspace 0.9.22-rc.2 – lokales Recherchewerkzeug
 
-Fundspace ist eine lokale Anwendung für Windows, macOS und Linux (Plattformabnahme offen) zur Recherche potenzieller Geldgeber für gemeinnützige Vereine. Amtliche Registerdaten werden lokal gespeichert; die freiwillige KI-Bewertung erfolgt über ein ausgewähltes lokales Ollama-Modell. Das Ergebnis lässt sich als Excel herunterladen. Diese Version ist noch keine Produktivfreigabe.
+Fundspace ist eine lokale Windows-Anwendung zur Recherche potenzieller Geldgeber für gemeinnützige Vereine. Amtliche Registerdaten werden lokal gespeichert; die freiwillige KI-Bewertung erfolgt über ein ausgewähltes lokales Ollama-Modell. Das Ergebnis lässt sich als Excel herunterladen. Diese Version ist noch keine Produktivfreigabe.
 
 ## Installation und sicherer Versionswechsel
 
 1. Alle laufenden Recherchen pausieren und die KI-Bewertung beenden. Alle alten Fundspace-Instanzen vollständig schliessen (auch das Server-Konsolenfenster).
 2. Bei einem Update den gesamten bisherigen lokalen Datenordner (siehe Tabelle unten) an einen geschützten lokalen Ort kopieren. Vorhandene Sicherungen nicht überschreiben. Das Zefix-Passwort liegt im System-Schlüsselbund; es ist nicht Bestandteil dieser Sicherung.
-3. Das neue ZIP vollständig in einen neuen Ordner entpacken. Python 3.12 installieren, sofern noch nicht vorhanden. Das Installationsskript für das Betriebssystem gemäss Tabelle unten ausführen. Die lokale `.venv` wird angelegt und die Abhängigkeiten installiert. Paket- und Schriftbezug können eine Internetverbindung erfordern; dabei erfolgen keine Registerabfragen.
+3. Das neue ZIP vollständig in einen neuen Ordner entpacken. Python 3.12 installieren, sofern noch nicht vorhanden. `Installieren.bat` ausführen. Die lokale `.venv` wird angelegt und die Abhängigkeiten installiert. Paket- und Schriftbezug können eine Internetverbindung erfordern; dabei erfolgen keine Registerabfragen.
 4. Das passende Startskript ausführen. Es aktiviert und prüft zuerst SQLite und startet anschliessend die lokale Webanwendung. Fundspace ist nur unter `http://127.0.0.1:8501` auf diesem Gerät erreichbar; öffne diese Adresse im Browser. Nur eine Programminstanz pro Datenordner verwenden. Bei vorhandenen Altdaten bestätige im Konsolenfenster mit `j`, dass alle alten Fundspace-Prozesse geschlossen sind. Fundspace sichert den Originalordner automatisch und aktiviert die Datenbank erst nach Prüfung. Keine Dateien aus dem alten Programmordner kopieren.
 5. Version in der Fussleiste kontrollieren. Bei einem Fehler alle Instanzen schliessen und den neueren Arbeitsstand separat sichern. Der vorherige Streamlit-Stand ist im lokalen Git-Verlauf verfügbar; nicht beide Programmversionen gleichzeitig auf demselben Datenordner starten. Bei beschädigten Dateien keine leeren Ersatzdateien anlegen.
 
-| Plattform | Installation | Start | Lokaler Datenordner | Passwortspeicher |
+| Unterstütztes Betriebssystem | Installation | Start | Lokaler Datenordner | Passwortspeicher |
 |---|---|---|---|---|
 | Windows | `Installieren.bat` | `Starten.bat` | `%LOCALAPPDATA%\FundraisingFinderData` | Windows Credential Manager |
-| macOS | `Installieren.command` | `Starten.command` | `~/Library/Application Support/Fundspace` | Apple Keychain |
-| Linux | `sh install.sh` | `sh start.sh` | `~/.local/share/fundspace` (oder `$XDG_DATA_HOME/fundspace`) | Secret Service |
 
-macOS: Im entpackten Ordner im Terminal bei Bedarf `sh Installieren.command` und `sh Starten.command` ausführen. Für Doppelklick bei fehlenden Ausführungsrechten `chmod +x Installieren.command Starten.command` verwenden. Python 3.12 muss als `python3` verfügbar sein. Linux benötigt Python mit `venv`, eine grafische Sitzung mit D-Bus und einen eingerichteten/entsperrten Secret-Service-kompatiblen Schlüsselbund (z. B. GNOME Keyring). Die Anwendung speichert keine Passwörter in Klartext und fällt nicht auf unsichere Backends zurück. Windows-Pfad und Schlüsselbund-Kennung bleiben unverändert. Neue macOS-/Linux-Installationen beginnen mit eigener leerer Datenbank; keine automatische Übertragung von Daten oder Passwörtern zwischen Betriebssystemen. Frühere inoffizielle Unix-Installationen können unter `~/FundraisingFinderData` liegen; diese werden nicht automatisch verschoben oder gelöscht.
+Fundspace wird nur unter Windows gestartet. macOS- und Linux-Startskripte sind entfernt. Linux bleibt als Entwicklungs- und Testumgebung möglich; das ist keine Unterstützung für den Produktbetrieb. Bestehender Windows-Datenpfad und Schlüsselbund-Kennung bleiben unverändert.
 
 Ollama ist optional und muss für KI-Bewertungen separat installiert und gestartet sein. Fundspace lädt keine Modelle selbst herunter. Ohne KI sind Registerrecherche und Excel-Export möglich.
 
@@ -76,12 +74,12 @@ Aktueller technischer Stand: `v0.9.22-rc.2`, Abnahme offen. Die neue dreistufige
 | KI | [Aktuelles Regelwerk und Testplan](docs/41_AI_Assessment_Optimisation_v0.9.22-rc.2.md), [80 neue Referenz-Sollwerte](docs/42_Reference_Catalogue_v0.9.22-rc.2.md), [historischer Vierkategorien-Katalog](docs/21_Reference_Catalogue_v0.9.7.md), [Modellauswahl](docs/26_Local_Model_Selection_v0.9.12.md) |
 | Schnittstellen | [Registerkonzept](docs/12_Register_Research_v0.8.0.md), [Schnittstellenschutz](docs/22_Schnittstellenschutz_v0.9.8.md) |
 | Entwicklung | [AGENTS.md](AGENTS.md), [Git-Workflow](docs/11_Git_Workflow.md), [CHANGELOG.md](CHANGELOG.md) |
-| Plattformunterstützung | [Cross-Platform v0.9.19](docs/34_Cross_Platform_v0.9.19.md) |
+| Plattformunterstützung | Nur Windows: `Installieren.bat`, `Starten.bat`, Windows Credential Manager |
 | Freigabe und Weiterentwicklung | [Abnahme und Roadmap](docs/28_Produktivabnahme_Roadmap.md) |
 
 Automatisierte Tests: `python -m pytest -q -rs` im Projektordner (pytest separat erforderlich). Lokaler synthetischer Benchmark: `set PYTHONPATH=src` und `python scripts\qa_benchmark.py 100 1000 5000 10000`. Der Benchmark verwendet temporäre Testdaten und simulierte Modellantworten; keine Registerabfragen und kein echter Modellaufruf.
 
-Die Linux-Offline-Tests mit simulierten Schlüsselbünden ersetzen keine praktische Installation unter Windows, macOS oder einer Linux-Desktop-Sitzung, Browser-/Tastaturprüfung, echte Modellinferenz oder Prüfung der tatsächlichen Registerabdeckung. Die Abhängigkeiten sind in Versionsbereichen definiert; reproduzierbare Windows-Installation und vollständige Sicherheitsprüfung externer Komponenten sind nicht nachgewiesen. Registerangaben ohne Gewähr und nicht rechtsverbindlich.
+Die Offline-Tests auf dem Linux-Entwicklungshost ersetzen keine praktische Windows-Installation, Browser-/Tastaturprüfung, echte Modellinferenz oder Prüfung der tatsächlichen Registerabdeckung. Produktiver Start und Credential Manager sind ausschliesslich unter Windows vorgesehen. Die Abhängigkeiten sind in Versionsbereichen definiert; reproduzierbare Windows-Installation und vollständige Sicherheitsprüfung externer Komponenten sind nicht nachgewiesen. Registerangaben ohne Gewähr und nicht rechtsverbindlich.
 
 
 ## Optional mit OpenAI bewerten

@@ -1,4 +1,4 @@
-"""Platform paths and explicit OS-backed credential storage (no plaintext fallback)."""
+"""Windows app paths and Credential Manager access (no plaintext fallback)."""
 import os
 import sys
 import stat
@@ -8,13 +8,18 @@ from importlib import import_module
 SERVICE = 'FundraisingFinder'  # keep existing Windows credentials accessible
 _BACKENDS = {
     'win32': ('keyring.backends.Windows', 'WinVaultKeyring', 'Windows Credential Manager'),
-    'darwin': ('keyring.backends.macOS', 'Keyring', 'Apple Keychain'),
-    'linux': ('keyring.backends.SecretService', 'Keyring', 'Linux Secret Service'),
 }
 
 
 class CredentialError(ValueError):
     """Safe user-facing credential error, never containing secret material."""
+
+
+def require_windows(platform=None):
+    """Reject application startup on platforms outside the supported Windows target."""
+    platform = sys.platform if platform is None else platform
+    if platform != 'win32':
+        raise RuntimeError('Fundspace wird nur unter Windows unterstützt.')
 
 
 def data_root(platform=None, environ=None, home=None):
@@ -23,14 +28,14 @@ def data_root(platform=None, environ=None, home=None):
     home = Path.home() if home is None else Path(home)
     if platform == 'win32':
         return Path(environ.get('LOCALAPPDATA') or home) / 'FundraisingFinderData'
-    if platform == 'darwin':
-        return home / 'Library' / 'Application Support' / 'Fundspace'
+    # Linux is retained only as a temporary storage root for this repository's test host.
+    # Both supported application entry points call require_windows() before startup.
     if platform == 'linux':
         base = Path(environ.get('XDG_DATA_HOME') or home / '.local' / 'share')
         if not base.is_absolute():  # XDG specifies absolute paths only
             base = home / '.local' / 'share'
         return base / 'fundspace'
-    raise RuntimeError('Fundspace unterstützt Windows, macOS und Linux.')
+    raise RuntimeError('Fundspace wird nur unter Windows unterstützt.')
 
 
 class PrivateStorageError(ValueError):
@@ -93,11 +98,15 @@ def protect_private_tree(path):
 
 
 def credential_label(platform=None):
-    return _BACKENDS.get(sys.platform if platform is None else platform, ('', '', 'System-Schlüsselbund'))[2]
+    return 'Windows Credential Manager'
 
 
 def credential_backend(platform=None):
     platform = sys.platform if platform is None else platform
+    try:
+        require_windows(platform)
+    except RuntimeError as exc:
+        raise CredentialError(str(exc)) from None
     try:
         module, name, _ = _BACKENDS[platform]
         backend = getattr(import_module(module), name)()

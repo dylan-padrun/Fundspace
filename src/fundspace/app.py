@@ -1,3 +1,7 @@
+from fundspace.platform_support import require_windows
+
+require_windows()
+
 import streamlit as st
 from fundspace.storage import core
 from fundspace.design import branding
