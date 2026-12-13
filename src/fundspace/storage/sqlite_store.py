@@ -386,6 +386,19 @@ class SQLiteStore:
                 result.append((row['id'], params, row['created_at'], status, row['stored']))
             return result
 
+    def research_overview(self, research_id):
+        """Read parameters and progress metadata without loading organization evidence."""
+        with self.transaction() as conn:
+            row = conn.execute("SELECT parameters,state,created_at,revision FROM researches WHERE id=?", (research_id,)).fetchone()
+            if row is None:
+                raise KeyError(research_id)
+            params = decode(row['parameters'])
+            state = decode(row['state'])
+            state['progress'] = {r['town_key']:decode(r['payload']) for r in conn.execute(
+                'SELECT town_key,payload FROM research_progress WHERE research_id=? ORDER BY position', (research_id,))}
+            saved = conn.execute('SELECT count(*) FROM research_results WHERE research_id=?', (research_id,)).fetchone()[0]
+            return params, state, row['created_at'], saved, row['revision']
+
     def recent_research_ids(self):
         with self.transaction() as conn:
             return [r[0] for r in conn.execute('SELECT id FROM researches ORDER BY updated_at DESC,id')]

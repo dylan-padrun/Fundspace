@@ -95,18 +95,11 @@ def test_unix_start_contract(tmp_path, launcher):
     assert missing.returncode != 0 and 'Installationsskript' in missing.stderr
     python = app / '.venv/bin/python'
     python.parent.mkdir(parents=True)
-    python.write_text('#!/bin/sh\nprintf "%s\\n" "$PWD|$PYTHONPATH|$*" >> "$FS_TEST_LOG"\n'
-                      'if [ "$2" = fundspace.storage.migration ]; then exit "${FAIL_MIGRATION:-0}"; fi\n')
+    python.write_text('#!/bin/sh\nprintf "%s\\n" "$PWD|$PYTHONPATH|$*" >> "$FS_TEST_LOG"\n')
     python.chmod(0o755)
-    failed = subprocess.run(cmd, cwd=tmp_path, env=dict(env, FAIL_MIGRATION='1'), capture_output=True)
-    assert failed.returncode == 1
-    log = Path(env['FS_TEST_LOG'])
-    assert len(log.read_text().splitlines()) == 1
-    log.unlink()
     subprocess.run(cmd, cwd=tmp_path, env=env, check=True, capture_output=True)
-    lines = log.read_text().splitlines()
-    assert lines == [f'{app}|{app}/src|-m fundspace.storage.migration',
-                     f'{app}|{app}/src|-m streamlit run src/fundspace/app.py --server.address 127.0.0.1 --browser.gatherUsageStats false']
+    lines = Path(env['FS_TEST_LOG']).read_text().splitlines()
+    assert lines == [f'{app}|{app}/src|-m fundspace.web.start']
 
 
 @pytest.mark.skipif(os.name == 'nt', reason='POSIX launcher execution')

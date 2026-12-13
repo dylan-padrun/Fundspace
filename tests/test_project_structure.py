@@ -18,8 +18,7 @@ def test_root_launchers_and_package_layout():
         assert 'cd /d "%~dp0"' in script
         assert 'set "PYTHONPATH=%~dp0src"' in script
     assert '-m fundspace.design.font_setup' in install
-    assert 'streamlit run "src\\fundspace\\app.py"' in start
-    assert '--server.address 127.0.0.1' in start
+    assert '-m fundspace.web.start' in start
     assert (ROOT / '.streamlit' / 'config.toml').is_file()
 
 

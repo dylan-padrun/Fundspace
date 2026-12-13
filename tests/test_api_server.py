@@ -74,6 +74,22 @@ def test_create_research_checks_catalog_and_starts_manually(local_api, monkeypat
     assert client.post("/api/researches", json=body).status_code == 409
 
 
+def test_running_research_after_server_restart_requires_manual_resume(local_api, monkeypatch):
+    client, _ = local_api
+    path = core.new_job({"manual":False, "limit":5, "request_config":{"mode":"gentle","custom_seconds":15},
+                         "towns":[{"bfsId":3340,"name":"Thun","canton":"BE"}],
+                         "forms":[{"uid":"0106","name":{"de":"Verein"}}]})
+    state = core.state(path)
+    state["status"] = "Läuft"
+    core.persist(path, state)
+    started = []
+    monkeypatch.setattr("fundspace.api_server._launch_import", lambda current: started.append(current))
+    assert client.get(f"/api/researches/{path.name}").json()["status"] == "Unterbrochen"
+    resumed = client.post(f"/api/researches/{path.name}/resume")
+    assert resumed.status_code == 200
+    assert started == [path]
+
+
 def test_manual_record_and_export_have_six_columns(local_api, monkeypatch):
     client, root = local_api
     path = core.new_job({"manual": True})
@@ -106,3 +122,34 @@ def test_profile_pdf_create_and_update_preserve_profile_identity(local_api, monk
     assert updated.json()["id"] == profile["id"]
     assert updated.json()["version"] != profile["version"]
     assert client.get("/api/profiles").json()[0]["name"] == "Verein A neu"
+
+
+def test_assessment_preview_and_summary_are_read_only(local_api, monkeypatch):
+    client, _ = local_api
+    path = core.new_job({"manual": True})
+    profile = {"id":"profile-id", "name":"Verein", "version":"v1", "text":"synthetisch"}
+    snapshot = {"records":{"a":{}, "b":{}}, "status":"Abgeschlossen", "_revision":1}
+    monkeypatch.setattr(core, "profiles", lambda: {profile["id"]:profile})
+    monkeypatch.setattr(core, "state", lambda _: snapshot)
+    monkeypatch.setattr(core, "active_model", lambda: {"provider":"openai", "name":"test-model", "digest":None})
+    monkeypatch.setattr("fundspace.api_server.assessment_view.keys", lambda *_: [str(i) for i in range(12)])
+    monkeypatch.setattr("fundspace.api_server.assessment_view.counts", lambda *_: {
+        "suitable":1,"review":0,"excluded":0,"unrated":1,"stale":0,"failed":0})
+    preview = client.get(f"/api/assessments/preview?job_id={path.name}&profile_id=profile-id&mode=Alle Organisationen")
+    assert preview.status_code == 200
+    assert preview.json()["to_process"] == 10
+    assert preview.json()["not_sent"] == 2
+    summary = client.get(f"/api/researches/{path.name}/assessment-summary?profile_id=profile-id")
+    assert summary.status_code == 200
+    assert summary.json()["total"] == 2
+    assert summary.json()["counts"]["unrated"] == 1
+
+
+def test_openai_access_check_is_explicit_and_uses_service(local_api, monkeypatch):
+    client, _ = local_api
+    checked = []
+    monkeypatch.setattr("fundspace.api_server.openai_api.check_connection", lambda: checked.append(True))
+    response = client.post("/api/settings/openai-check")
+    assert response.status_code == 200
+    assert response.json()["model"]
+    assert checked == [True]

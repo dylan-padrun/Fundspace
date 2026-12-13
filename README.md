@@ -1,14 +1,14 @@
-# Fundspace 0.9.20-rc.2 – Database Corrections
+# Fundspace 0.9.22-rc.2 – lokales Recherchewerkzeug
 
 Fundspace ist eine lokale Anwendung für Windows, macOS und Linux (Plattformabnahme offen) zur Recherche potenzieller Geldgeber für gemeinnützige Vereine. Amtliche Registerdaten werden lokal gespeichert; die freiwillige KI-Bewertung erfolgt über ein ausgewähltes lokales Ollama-Modell. Das Ergebnis lässt sich als Excel herunterladen. Diese Version ist noch keine Produktivfreigabe.
 
 ## Installation und sicherer Versionswechsel
 
-1. Alle laufenden Recherchen pausieren und die KI-Bewertung beenden. Alle alten Fundspace-Instanzen vollständig schliessen (auch das Streamlit-Konsolenfenster).
+1. Alle laufenden Recherchen pausieren und die KI-Bewertung beenden. Alle alten Fundspace-Instanzen vollständig schliessen (auch das Server-Konsolenfenster).
 2. Bei einem Update den gesamten bisherigen lokalen Datenordner (siehe Tabelle unten) an einen geschützten lokalen Ort kopieren. Vorhandene Sicherungen nicht überschreiben. Das Zefix-Passwort liegt im System-Schlüsselbund; es ist nicht Bestandteil dieser Sicherung.
 3. Das neue ZIP vollständig in einen neuen Ordner entpacken. Python 3.12 installieren, sofern noch nicht vorhanden. Das Installationsskript für das Betriebssystem gemäss Tabelle unten ausführen. Die lokale `.venv` wird angelegt und die Abhängigkeiten installiert. Paket- und Schriftbezug können eine Internetverbindung erfordern; dabei erfolgen keine Registerabfragen.
-4. Das passende Startskript ausführen. Fundspace ist nur lokal unter 127.0.0.1 erreichbar. Nur eine Programminstanz pro Datenordner verwenden. Beim ersten Start wird vor Streamlit die SQLite-Migration ausgeführt. Bei vorhandenen Altdaten bestätige im Konsolenfenster mit `j`, dass alle alten Fundspace-Prozesse geschlossen sind. Fundspace sichert den Originalordner automatisch und aktiviert die Datenbank erst nach Prüfung. Keine Dateien aus dem alten Programmordner kopieren.
-5. Version in der Fussleiste kontrollieren. Bei einem Fehler nicht mit älterer Software auf inzwischen migrierte Arbeitsdaten schreiben. Für eine Rückkehr alle Instanzen schliessen, den neueren Arbeitsstand separat sichern und die passende Sicherung vor dem Versionswechsel verwenden. Bei beschädigten Dateien keine leeren Ersatzdateien anlegen.
+4. Das passende Startskript ausführen. Es aktiviert und prüft zuerst SQLite und startet anschliessend die lokale Webanwendung. Fundspace ist nur unter `http://127.0.0.1:8501` auf diesem Gerät erreichbar; öffne diese Adresse im Browser. Nur eine Programminstanz pro Datenordner verwenden. Bei vorhandenen Altdaten bestätige im Konsolenfenster mit `j`, dass alle alten Fundspace-Prozesse geschlossen sind. Fundspace sichert den Originalordner automatisch und aktiviert die Datenbank erst nach Prüfung. Keine Dateien aus dem alten Programmordner kopieren.
+5. Version in der Fussleiste kontrollieren. Bei einem Fehler alle Instanzen schliessen und den neueren Arbeitsstand separat sichern. Der vorherige Streamlit-Stand ist im lokalen Git-Verlauf verfügbar; nicht beide Programmversionen gleichzeitig auf demselben Datenordner starten. Bei beschädigten Dateien keine leeren Ersatzdateien anlegen.
 
 | Plattform | Installation | Start | Lokaler Datenordner | Passwortspeicher |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ Ollama ist optional und muss für KI-Bewertungen separat installiert und gestart
 
 ## Oberfläche und Navigation
 
-Oben: vier kompakte, klassische Laschen mit blauer Unterstreichung der aktiven Hauptlasche; die Wortmarke hat keinen Untertitel. **Recherche** (Laschen Neue Recherche / Meine Recherchen), **KI-Bewertungen**, **Vereinsprofile**, **Einstellungen**. Unten: Systemstatus, Zeitpunkt der letzten Zefix-Prüfung und Version. «Zefix-Zugang hinterlegt» ist keine aktuelle Verbindungsbestätigung. Links in den Wizards steht die vertikale Schrittnavigation, rechts die aktuelle Aufgabe. Bereits freigegebene Schritte sind anwählbar. Zurückgehen erhält gültige Eingaben; Änderungen machen abhängige Schritte ungültig.
+Oben: **Recherche** und **KI-Bewertungen**; Profile und Einstellungen sind kompakt daneben erreichbar. Unter Recherche gibt es die Laschen **Meine Recherchen** und **Neue Recherche**. «Meine Recherchen» ist der Einstieg. Unten stehen lokale Konfiguration und Version. «Zefix-Zugang hinterlegt» ist keine aktuelle Verbindungsbestätigung. Im Wizard steht die Schrittnavigation links und die aktuelle Aufgabe rechts. Bereits erreichte Schritte sind anwählbar. Zurückgehen erhält gültige Eingaben; Änderungen machen abhängige Schritte ungültig.
 
 ## Neue Recherche
 
@@ -38,7 +38,7 @@ Eine Registeranfrage gleichzeitig; reguläre Abstände werden intern eingehalten
 
 ## Meine Recherchen
 
-Gespeicherte Recherche öffnen, Fortschritt und Status prüfen. Während eines Downloads kann pausiert werden; eine bereits laufende HTTP-Anfrage wird gegebenenfalls erst abgeschlossen. Fortsetzung nach Abbruch oder Neustart nur manuell. Die auftragsbezogene Abrufgeschwindigkeit wird angezeigt; ältere Aufträge ohne Auswahl nutzen 10 Sekunden. Ein gestarteter Worker kann weiterlaufen, solange der lokale Streamlit-Server läuft, auch wenn die Browserseite geschlossen wurde; zum Beenden zuerst pausieren und danach den Server schliessen.
+Gespeicherte Recherche öffnen, Fortschritt und Status prüfen. Während eines Downloads kann pausiert werden; eine bereits laufende HTTP-Anfrage wird gegebenenfalls erst abgeschlossen. Fortsetzung nach Abbruch oder Neustart nur manuell. Die auftragsbezogene Abrufgeschwindigkeit wird angezeigt; ältere Aufträge ohne Auswahl nutzen 10 Sekunden. Ein gestarteter Worker kann weiterlaufen, solange der lokale Fundspace-Server läuft, auch wenn die Browserseite geschlossen wurde; zum Beenden zuerst pausieren und danach das Server-Konsolenfenster schliessen.
 
 Organisationen manuell ergänzen, wenn sie nicht im Register enthalten sind. Die Herkunft bleibt kenntlich. «Excel herunterladen» exportiert alle gespeicherten Organisationen ohne profilbezogene Bewertungen, unabhängig vom Suchfilter. Fehlende Zwecktexte bleiben leer; Teilbestände werden ausgewiesen.
 

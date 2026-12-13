@@ -7,10 +7,5 @@ if not exist ".venv\Scripts\python.exe" (
     pause
     exit /b 1
 )
-.venv\Scripts\python.exe -m fundspace.storage.migration
-if errorlevel 1 (
-    pause
-    exit /b 1
-)
-.venv\Scripts\python.exe -m streamlit run "src\fundspace\app.py" --server.address 127.0.0.1 --browser.gatherUsageStats false
+.venv\Scripts\python.exe -m fundspace.web.start
 pause

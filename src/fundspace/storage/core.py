@@ -26,6 +26,10 @@ def research_summaries():
             for key, params, created, status, count in store().research_summaries()]
 
 
+def research_overview(p):
+    return store().research_overview(_job_id(p))
+
+
 def job_created(p):
     return store().created_at(_job_id(p))
 

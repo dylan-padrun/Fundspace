@@ -1,32 +1,36 @@
 # Arbeitspaket 44 · Phase D, erster Umsetzungsschritt
 
-**Stand:** 13. Dezember 2026 · **Status:** React/FastAPI-Migration begonnen; Produktivstart bleibt vorerst beim bestehenden Streamlit-Frontend.
+**Stand:** 13. Dezember 2026 · **Status:** React/FastAPI ist der lokale Startpfad. Technische Prüfung läuft; praktische Browser- und Plattformabnahme offen.
 
-**Freigabe:** Der Nutzer hat den Wechsel ausdrücklich befürwortet und Git-Versionierung als Rückweg bestätigt. Die Umsetzung verwendet weiter die bestehende Python-Service- und SQLite-Schicht. Produktive Daten werden in diesem Arbeitsschritt nicht geöffnet oder verändert. Es gab keine Register-, Zefix- oder Modellabfrage.
+**Freigabe:** Der Nutzer hat den vollständigen Wechsel ausdrücklich freigegeben und Git-Versionierung als Rückweg bestätigt. Die Anwendung verwendet weiter die bestehende Python-Service-, SQLite- und Credential-Manager-Schicht. In dieser Umsetzung wurden keine produktiven Arbeitsdaten geöffnet oder verändert und keine Register-, Zefix- oder Modellabfrage durchgeführt.
 
-## Umgesetzter erster Durchstich
+## Umgesetzt
 
-- React, TypeScript und Vite als neue Oberfläche; FastAPI stellt sie aus demselben lokalen Server bereit. Der Produktionsbuild benötigt auf dem Zielgerät kein Node.js.
-- Fünfschrittige Recherche mit amtlichen Gemeinde- und Rechtsformauswahlen, manueller Trefferzählung, Abrufabstand, Umfang und ausdrücklichem Start. Geänderte Kriterien verwerfen Zählergebnis und Freigabe. Die API bindet Startfreigaben serverseitig kurzlebig an Auswahl und Abrufabstand.
-- Rechercheübersicht, Status, Pause/Fortsetzung, Suchfeld, manuelle Organisationsergänzung und XLSX-Download nutzen vorhandene Import-, Speicher- und Exportfunktionen.
-- Vereinsprofile können lokal mit textlesbarem PDF angelegt und bearbeitet werden. Beim Bearbeiten bleibt die Profilkennung gleich; vorherige Profilversionen und Bewertungshistorie richten sich nach dem bestehenden Storage-Vertrag. Die Oberfläche zeigt keine PDF-Auszüge und erinnert daran, keine sensiblen Daten einzuschliessen.
-- Bewertungsumfang, manuelle KI-Auslösung, Ollama-/OpenAI-Auswahl, Modellwahl und Schlüsselverwaltung sind angebunden. Der Schlüssel verbleibt im bestehenden System-Schlüsselbund. Vorhandene Status- und Versionsprüfungen laufen im Backend.
-- Schreibende Browseranfragen verlangen den passenden lokalen Ursprung. Die API begrenzt Hosts auf Loopback, setzt Sicherheitsheader und hält eine pro Datenordner exklusive Server-Sperre. SQLite, Datenpfad und Credential-Manager-Dienst bleiben unverändert.
+- React, TypeScript und Vite bilden die neue Oberfläche; FastAPI stellt den gebauten Client am selben lokalen Server bereit. Der Laufzeitstart benötigt kein Node.js.
+- `Starten.bat` und `start.sh` starten FastAPI auf `127.0.0.1:8501`; die Adresse wird angezeigt und der Browser wird nicht automatisch geöffnet. `Starten.command` verwendet weiterhin `start.sh`.
+- Beim Start wird die vorhandene Datenmigration ausgeführt. Eine exklusive Sperre verhindert parallele Instanzen im selben Datenordner; Integritätsprüfung und Schreibaktionen bleiben in der vorhandenen Storage-Schicht.
+- Die Recherche bietet fünf Schritte, amtliche Gemeinde- und Rechtsformauswahl, manuelle Trefferzählung, Umfangsauswahl und ausdrücklichen Downloadstart. Geänderte Kriterien verwerfen Zählergebnis und Freigabe. Externe Abfragen bleiben manuell und laufen durch `request_control`.
+- Rechercheübersicht, Suche, Statusfilter, Fortschritt, Pause/Fortsetzung, manuelle Organisationsergänzung und XLSX-Export verwenden vorhandene Import-, Speicher- und Exportfunktionen. Ergebnisansichten werden in Seiten zu höchstens 50 Einträgen angezeigt.
+- Vereinsprofile können lokal mit textlesbarem PDF angelegt und bearbeitet werden. Die Kennung bleibt beim Bearbeiten erhalten; Profilversionen und Bewertungshistorie folgen dem Storage-Vertrag. Die Oberfläche zeigt keine PDF-Auszüge und weist darauf hin, keine sensiblen Daten einzuschliessen.
+- Bewertungsumfang, manuelle KI-Auslösung, Ollama-/OpenAI-Auswahl, Modellwahl und Schlüsselverwaltung sind angebunden. Vor dem Start zeigt die Oberfläche die Anzahl der Kandidaten; sie sendet keinen Profil- oder PDF-Auszug zur Vorschau. Fortschritt und Bewertungskategorien werden im Analysebereich angezeigt.
+- Schreibende Browseranfragen verlangen den passenden lokalen Ursprung. Hosts sind auf Loopback beschränkt, Sicherheitsheader werden gesetzt, und der Server verwaltet eine exklusive Sperre pro Datenordner. Datenpfad, SQLite-Schema und Credential-Manager-Dienst bleiben unverändert.
+- Streamlit-Code und -Abhängigkeit bleiben vorläufig als technischer Rückweg erhalten; die Startskripte starten jedoch den neuen Client.
 
 ## Prüfung
 
 | Prüfung | Ergebnis |
 |---|---|
 | React/TypeScript `npm run typecheck` | bestanden |
-| Vite `npm run build` | bestanden; JS 238,68 kB (gzip 74,01 kB), CSS 4,55 kB (gzip 1,59 kB) |
-| API-Tests | 5 bestanden; Ursprungsschutz, Mehrinstanzsperre, statische Auslieferung, Auswahlbindung, manuelle Ergänzung, sechs XLSX-Spalten, Profil anlegen/bearbeiten |
-| Vollständiger Python-Testbestand | 382 bestanden in 66,28 s |
-| Browser-/Tastatur-/Zoomprüfung | nicht ausgeführt: Chromium kann in dieser Laufzeit wegen fehlender Systembibliotheken nicht starten; Systempakete können hier nicht installiert werden |
+| Vite `npm run build` | bestanden; JS 246,48 kB (gzip 76,23 kB), CSS 5,68 kB (gzip 1,84 kB) |
+| API- und Starttests | 10 bestanden; Ursprungsschutz, Mehrinstanzsperre, statische Auslieferung, Auswahlbindung, manuelle Ergänzung, XLSX-Spalten, Profile, Bewertungsübersicht und manuelle Wiederaufnahme nach Neustart |
+| Shell-Syntax, Python-Kompilierung und `git diff --check` | bestanden |
+| Vollständiger Python-Testbestand | 387 bestanden in 80,86 s |
+| Browser-/Tastatur-/Zoomprüfung | nicht ausgeführt: Chromium kann wegen fehlender Systembibliotheken nicht starten; Systempakete werden hier nicht installiert |
 | Windows/macOS/Linux-Start und Credential Manager | nicht ausgeführt |
 | Live-Register, echte Ollama-/OpenAI-Inferenz | nicht ausgeführt |
 
-## Noch nicht abgeschlossen
+## Abnahmegrenzen und nächste Schritte
 
-Die vorhandenen Startskripte starten weiter Streamlit. Dieser Zwischenstand ist noch nicht als Benutzer-Frontend freigegeben: echter Browserlauf, vollständige Journeys, Verhalten bei Neustart/zweiter Instanz, plattformspezifischer Start und fachlicher Vergleich der Ergebnisse fehlen. Beide Frontends dürfen nicht gleichzeitig auf denselben aktiven Datenordner zugreifen. Erst nach Funktionsgleichheit, Tests und Browser-/Plattformprüfung wird der Start umgestellt. Streamlit bleibt bis dahin der Rückweg.
+Der neue Startpfad ist technisch gebaut, aber noch nicht praktisch abgenommen. Browser- und Tastaturbedienung, Zoom und responsive Ansichten, vollständige Journeys mit realem Browser, plattformspezifischer Start sowie Verhalten mit den vorhandenen lokalen Daten müssen separat geprüft werden. Insbesondere wurde keine Ende-zu-Ende-Abfrage gegen Register oder KI-Dienst ausgeführt.
 
-Der nächste Umsetzungsschritt ist die durchgängige Prüfung der KI-Ergebnisse und Teilstand-Exporte mit synthetischen SQLite-Daten, danach Start-/Updatepfad und Browserprüfung in einer Umgebung mit verfügbaren Browserbibliotheken. Keine Schemaänderung und keine automatische Wiederaufnahme sind Teil davon.
+Nach Abschluss der verfügbaren Tests wird ein lokaler technischer Git-Checkpoint mit dokumentiertem Ergebnis erstellt. Ein RC-Tag und eine Benutzerabnahme folgen erst, wenn die dafür vorgesehene Release-Prüfung abgeschlossen ist. Es gab keinen Push und keine Änderung an Tags. Die Umstellung kann über Git auf den vorherigen Checkpoint zurückgenommen werden; Streamlit ist bis zur Abnahme als Quellcode und Abhängigkeit erhalten.

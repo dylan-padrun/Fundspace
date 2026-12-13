@@ -21,7 +21,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from fundspace import platform_support
-from fundspace.services import ai, importer, request_control, sources
+from fundspace.services import ai, importer, openai_api, request_control, sources
 from fundspace.storage import core
 from fundspace.ui import assessment_view, research_view
 
@@ -38,6 +38,7 @@ async def _single_instance(app):
     private_dir(core.ROOT)
     lock_path = core.ROOT / "server.lock"
     private_file(lock_path, create=True)
+    from fundspace.storage.migration import _verify_active
     with lock_path.open("a+b") as lock_file:
         if os.name == "nt":
             import msvcrt
@@ -52,6 +53,7 @@ async def _single_instance(app):
             except OSError:
                 raise RuntimeError("Fundspace läuft bereits mit diesem Datenordner.") from None
             try:
+                _verify_active(core.ROOT, full=True)
                 yield
             finally:
                 lock_file.seek(0)
@@ -63,6 +65,7 @@ async def _single_instance(app):
             except BlockingIOError:
                 raise RuntimeError("Fundspace läuft bereits mit diesem Datenordner.") from None
             try:
+                _verify_active(core.ROOT, full=True)
                 yield
             finally:
                 fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
@@ -159,7 +162,7 @@ def _summaries():
     rows = []
     for path, params, created, status, count in core.research_summaries():
         try:
-            state = core.state(path)
+            params, state, created, count, _revision = core.research_overview(path)
             status = "Manuelle Liste" if params.get("manual") else research_view.effective_status(
                 {"status": status}, path.name == active
             )
@@ -167,7 +170,9 @@ def _summaries():
             rows.append({"id": path.name, "title": title, "date": date, "status": status,
                          "saved": count, "partial": status in {"Pausiert", "Unterbrochen", "Läuft", "Downloadlimit erreicht"},
                          "processed": state.get("processed", 0), "limit": params.get("limit"),
-                         "error": state.get("error") or _WORKER.get("error") if path.name == active else state.get("error")})
+                         "counters": state.get("counters", {}),
+                         "error": importer.safe_error(state.get("error")) if state.get("error") else (_WORKER.get("error") if path.name == active else None),
+                         "request_state": request_control.snapshot() if path.name == active else None})
         except (ValueError, OSError, TypeError, KeyError, AttributeError, core.sqlite3.Error):
             rows.append({"id": path.name, "title": "Beschädigter Arbeitsstand", "date": "",
                          "status": "Sicherung prüfen", "saved": 0, "partial": True})
@@ -192,13 +197,17 @@ def get_catalogs():
 def get_settings():
     try:
         user = core.load(core.ROOT / "settings.json", {}).get("user")
-        return {"zefix_user_saved": bool(user), "connection": core.load(core.ROOT / "connection-status.json", {}),
+        connection = core.load(core.ROOT / "connection-status.json", {})
+        try:
+            key_saved, credential_error = platform_support.openai_key_saved(), False
+        except platform_support.CredentialError:
+            key_saved, credential_error = False, True
+        return {"zefix_user_saved": bool(user), "connection": connection,
                 "provider": core.ai_provider(), "model": core.active_model(),
-                "openai_key_saved": platform_support.openai_key_saved()}
-    except platform_support.CredentialError:
-        return {"zefix_user_saved": bool(core.load(core.ROOT / "settings.json", {}).get("user")),
-                "connection": {}, "provider": core.ai_provider(), "model": core.active_model(),
-                "openai_key_saved": False, "credential_error": True}
+                "openai_key_saved": key_saved, "credential_error": credential_error,
+                "data_folder": str(core.ROOT)}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
+        raise _safe_error(exc)
 
 
 @app.get("/api/models")
@@ -262,6 +271,21 @@ def refresh_catalogs():
         raise _safe_error(exc)
 
 
+@app.post("/api/zefix/check")
+def check_zefix_connection():
+    try:
+        user = core.load(core.ROOT / "settings.json", {}).get("user")
+        password = platform_support.get_password(user)
+        towns, forms = sources.catalogs((user, password))
+        if not towns or not forms:
+            raise ValueError("Amtliche Auswahllisten haben ein unerwartetes Format.")
+        core.save(core.ROOT / "connection-status.json", {"ok": True, "date": core.now()})
+        return {"ok": True, "date": core.now()}
+    except Exception as exc:
+        core.save(core.ROOT / "connection-status.json", {"ok": False, "date": core.now()})
+        raise _safe_error(exc)
+
+
 @app.post("/api/research-count")
 def count_research(payload: dict):
     towns, forms = payload.get("towns"), payload.get("forms")
@@ -313,11 +337,11 @@ def create_research(payload: dict):
 def get_research(job_id: str):
     path = _job_path(job_id)
     try:
-        params, state = core.parameters(path), core.state(path)
+        params, state, _created, saved, _revision = core.research_overview(path)
         active = bool(_WORKER.get("thread") and _WORKER["thread"].is_alive() and _WORKER.get("job") == job_id)
         status = research_view.effective_status(state, active)
-        progress = {"processed": state.get("processed", 0), "saved": len(state.get("records", {})),
-                    "outcomes_processed": len(state.get("outcomes", {})), "error": state.get("error")}
+        progress = {"processed": state.get("processed", 0), "saved": saved,
+                    "error": importer.safe_error(state.get("error")) if state.get("error") else None}
         return {"id": job_id, "parameters": params, "progress": progress, "status": status,
                 "active": active, "worker_error": _WORKER.get("error") if active else None}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
@@ -338,7 +362,12 @@ def resume_research(job_id: str):
     path = _job_path(job_id)
     try:
         state = core.state(path)
-        if state.get("status") not in {"Pausiert", "Unterbrochen", "Konfiguriert"}:
+        active = bool(_WORKER.get("thread") and _WORKER["thread"].is_alive())
+        allowed = {"Pausiert", "Unterbrochen", "Konfiguriert"}
+        if not active and state.get("status") == "Läuft":
+            # A process restart turns a persisted running state into manual resume.
+            allowed.add("Läuft")
+        if state.get("status") not in allowed:
             raise HTTPException(409, "Diese Recherche kann aktuell nicht fortgesetzt werden.")
         _launch_import(path)
         return {"status": "Läuft"}
@@ -349,7 +378,9 @@ def resume_research(job_id: str):
 
 
 @app.get("/api/researches/{job_id}/results")
-def get_results(job_id: str, q: str = "", profile_id: str | None = None):
+def get_results(job_id: str, q: str = "", profile_id: str | None = None, offset: int = 0, page_size: int = 50):
+    if offset < 0 or page_size < 1 or page_size > 200:
+        raise HTTPException(422, "Ungültige Tabellenseite.")
     path = _job_path(job_id)
     try:
         state = core.state(path)
@@ -359,11 +390,24 @@ def get_results(job_id: str, q: str = "", profile_id: str | None = None):
         model = core.active_model() if profile else None
         rows = core.rows(state, profile, model=model)
         filtered = [row for row in rows if q.casefold() in str(row[0]).casefold()]
-        return {"rows": [dict(zip(core.HEADERS, row)) for row in filtered], "total": len(rows),
+        return {"rows": [dict(zip(core.HEADERS, row)) for row in filtered[offset:offset + page_size]], "total": len(rows),
                 "visible": len(filtered), "status": state.get("status"),
                 "partial": state.get("status") not in {"Abgeschlossen", "Limit erreicht"}}
     except HTTPException:
         raise
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
+        raise _safe_error(exc)
+
+
+@app.get("/api/researches/{job_id}/assessment-summary")
+def get_assessment_summary(job_id: str, profile_id: str):
+    path = _job_path(job_id)
+    profile = core.profiles().get(profile_id)
+    if not profile:
+        raise HTTPException(404, "Vereinsprofil nicht gefunden.")
+    try:
+        snapshot = core.state(path)
+        return {"total": len(snapshot["records"]), "counts": assessment_view.counts(snapshot, profile)}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
         raise _safe_error(exc)
 
@@ -462,7 +506,7 @@ def start_assessment(payload: dict):
             _AI_WORKER_LOCK.release()
             raise HTTPException(422, "Für diese Auswahl gibt es nichts zu bewerten.")
         ai.validate_profile_text(profile.get("text"))
-        _AI_WORKER.update(job=job_id, profile=profile_id, error=None)
+        _AI_WORKER.update(job=job_id, profile=profile_id, error=None, count=len(keys), processed=0)
 
         def run():
             try:
@@ -472,7 +516,8 @@ def start_assessment(payload: dict):
                 latest = core.state(path)
                 if latest["_revision"] != snapshot["_revision"]:
                     raise ai.AIError("Recherche geändert. Bewertung bitte erneut starten.")
-                failed = ai.run_batch(path, snapshot, keys, current, model)
+                failed = ai.run_batch(path, snapshot, keys, current, model,
+                                      lambda done, total: _AI_WORKER.update(processed=done, count=total))
                 _AI_WORKER["error"] = {"finished": True, "failed": failed, "processed": len(keys)}
             except Exception:
                 _AI_WORKER["error"] = {"finished": True, "message": "Bewertung unterbrochen. Gespeicherte Ergebnisse bleiben erhalten."}
@@ -495,7 +540,29 @@ def start_assessment(payload: dict):
 def assessment_status():
     return {"active": bool(_AI_WORKER.get("thread") and _AI_WORKER["thread"].is_alive()),
             "job_id": _AI_WORKER.get("job"), "profile_id": _AI_WORKER.get("profile"),
+            "count": _AI_WORKER.get("count", 0), "processed": _AI_WORKER.get("processed", 0),
             "result": _AI_WORKER.get("error")}
+
+
+@app.get("/api/assessments/preview")
+def assessment_preview(job_id: str, profile_id: str, mode: str):
+    path = _job_path(job_id)
+    profile = core.profiles().get(profile_id)
+    if not profile:
+        raise HTTPException(404, "Vereinsprofil nicht gefunden.")
+    if mode not in assessment_view.MODES:
+        raise HTTPException(422, "Ungültiger Bewertungsumfang.")
+    try:
+        snapshot = core.state(path)
+        candidates = assessment_view.keys(snapshot, profile, mode)
+        model = core.active_model()
+        count = min(len(candidates), openai_api.MAX_RECORDS) if model.get("provider") == "openai" else len(candidates)
+        return {"candidates": len(candidates), "to_process": count,
+                "not_sent": len(candidates) - count, "provider": model["provider"], "model": model["name"]}
+    except HTTPException:
+        raise
+    except Exception as exc:
+        raise _safe_error(exc)
 
 
 @app.post("/api/settings/provider")
@@ -539,6 +606,19 @@ def set_openai_key(payload: dict):
         platform_support.save_openai_key(key)
         return {"saved": True}
     except platform_support.CredentialError as exc:
+        raise HTTPException(400, str(exc))
+    finally:
+        _AI_WORKER_LOCK.release()
+
+
+@app.post("/api/settings/openai-check")
+def check_openai_access():
+    if not _AI_WORKER_LOCK.acquire(blocking=False):
+        raise HTTPException(409, "Während einer Bewertung kann der Modellzugriff nicht geprüft werden.")
+    try:
+        openai_api.check_connection()
+        return {"ok": True, "model": openai_api.MODEL}
+    except ai.AIError as exc:
         raise HTTPException(400, str(exc))
     finally:
         _AI_WORKER_LOCK.release()
