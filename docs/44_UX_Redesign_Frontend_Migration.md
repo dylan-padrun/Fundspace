@@ -91,6 +91,8 @@ Zeige je Variante Einrichtung, Übersicht, neue Recherche, Fortschritt, Pause, E
 
 ## Phase D – Schrittweise Umsetzung nach Technologieentscheid
 
+Der Nutzer hat am 13. Dezember 2026 den Wechsel zu React/FastAPI ausdrücklich freigegeben. Der erste Umsetzungsschritt und seine Grenzen sind in [44D](44D_Beginn_Frontend_Migration.md) dokumentiert.
+
 1. Freigegebenes Designsystem und Navigation aufbauen. Bestehende Version als funktionsfähigen Rückweg erhalten. Bei Verbleib auf Streamlit die gleichen Nutzerwege dort verbessern.
 2. Recherchekontext, Pausenstatus und Exportbezeichnungen zuerst korrigieren. Anschliessend Einstieg, Einrichtung, Assistent, Fortschritt, Suche und manuelle Ergänzungen übernehmen.
 3. Profile, Einstellungen, Anbieterwahl und KI-Einzelseite mit Historie, Prüfhandlungen und Export abdecken. Optionale Erweiterungen nur im bestätigten Umfang übernehmen.

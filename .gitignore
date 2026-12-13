@@ -115,3 +115,8 @@ node_modules/
 work/phasec/.venv/
 work/phasec/react/dist/
 work/phasec/react/node_modules/
+
+# Frontend build manifests (safe source configuration, not application data)
+!src/fundspace/web/frontend/package.json
+!src/fundspace/web/frontend/package-lock.json
+!src/fundspace/web/frontend/tsconfig.json
