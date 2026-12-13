@@ -8,6 +8,6 @@
 | 0.9.17 | SQLite speichert Recherchen, Fortschritt und Bewertungen. Der erste Start sichert und prüft vorhandene Altdaten vor der Umstellung. |
 | 0.7.3 | Die Anwendung erhielt den Namen Fundspace. Der interne Datenordner und die Kennung für gespeicherte Zugänge blieben kompatibel. |
 
-[Handbuch](README.md) · [Vollständiger Änderungsverlauf](../CHANGELOG.md)
+[Handbuch](README.md) · [Änderungsverlauf](../CHANGELOG.md)
 
 Die früheren Konzepte, Entwürfe und Prüfberichte liegen im lokalen Git-Verlauf. Mit `git ls-tree -r --name-only b8ea804 docs` findest du die Dateinamen. Mit `git show b8ea804:docs/44_UX_Redesign_Frontend_Migration.md` kannst du beispielsweise das Arbeitspaket zur Umstellung lesen.
