@@ -1,5 +1,7 @@
 # Changelog
 
+Frühere nummerierte Dokumente sind mit ihren damaligen Pfaden im Git-Stand `b8ea804` erhalten. Siehe [Historie](docs/Historie.md).
+
 ## Unveröffentlicht – Arbeitspaket 44, Phase D: React/FastAPI-Umstellung
 - Windows ist das einzige unterstützte Produktbetriebssystem. Unix-Installations- und Startskripte sowie macOS-/Linux-Credential-Manager-Backends entfernt. Windows-Datenpfad und Credential-Manager-Dienst bleiben gleich; App-Start und API-Lebenszyklus verweigern andere Betriebssysteme. Linux-Datenpfad bleibt ausschliesslich als Testhost.
 - Lokalen Startpfad von Streamlit auf React/TypeScript mit FastAPI umgestellt. Start unter `127.0.0.1:8501`, SQLite-Migrationsprüfung und Instanzsperre bleiben aktiv. Streamlit-Code und Abhängigkeit bleiben vorläufig als technischer Rückweg.

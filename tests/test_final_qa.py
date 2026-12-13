@@ -109,7 +109,7 @@ def test_export_linear_rows_and_formula_protection(tmp_path,monkeypatch):
 
 
 def test_reference_catalogue_and_deterministic_subset(monkeypatch):
-    text=Path('docs/42_Reference_Catalogue_v0.9.22-rc.2.md').read_text(encoding='utf8')
+    text=Path('tests/fixtures/assessment/42_Reference_Catalogue_v0.9.22-rc.2.md').read_text(encoding='utf8')
     cases=re.findall(r'^\| (R\d{2}) \| (.*?) \| (.*?) \|',text,re.M)
     assert [c[0] for c in cases]==[f'R{i:02}' for i in range(1,81)]
     assert all(c[2] in assessment_rules.STATUSES for c in cases)

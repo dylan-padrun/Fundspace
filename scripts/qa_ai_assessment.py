@@ -20,9 +20,9 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 from fundspace.services import assessment_rules as rules, ai
 import qa_legacy_assessment as legacy
 
-CATALOG = ROOT / 'docs/21_Reference_Catalogue_v0.9.7.md'
-REVIEW = ROOT / 'docs/40_AI_Reference_Review_v0.9.22.md'
-NEW_REVIEW = ROOT / 'docs/42_Reference_Catalogue_v0.9.22-rc.2.md'
+CATALOG = ROOT / 'tests/fixtures/assessment/21_Reference_Catalogue_v0.9.7.md'
+REVIEW = ROOT / 'tests/fixtures/assessment/40_AI_Reference_Review_v0.9.22.md'
+NEW_REVIEW = ROOT / 'tests/fixtures/assessment/42_Reference_Catalogue_v0.9.22-rc.2.md'
 VARIANTS = ('A','B','C','D','E','F','G')
 THINKING = {'B','C','D','E','G'}
 # A/B/C keep the baseline rules, input and four-category output. D/E change output only.
