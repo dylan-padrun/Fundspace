@@ -129,4 +129,4 @@ Ich habe ausschliesslich diese beiden Testverträge aktualisiert. Der Test des t
 
 **Nachprüfung:** kompletter Lauf aus tests/ und work/phasec/test_api.py, 381 Tests bestanden in 67,09 Sekunden. Echte HTTP-Übertragungen bleiben durch die bestehende Testsuite blockiert. Der React-Produktionsbuild war erfolgreich. Die Chromium-Browserprobe bleibt durch fehlendes libnspr4 blockiert. Für die Installation über apt fehlen dieser Umgebung Rechte auf /var/lib/apt/lists/partial. Der bestehende Full-Stack-Browservergleich ist damit weiter offen.
 
-**Checkpoint:** lokaler Git-Commit nach Prüfung der beiden Testkorrekturen folgt separat; keine Veröffentlichung und kein Push.
+**Checkpoint:** Die Korrekturen sind im lokalen Commit 3e8cfb6 gesichert. Keine Veröffentlichung und kein Push.
