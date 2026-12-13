@@ -1,0 +1,1 @@
+"""Fundspace local research application."""

@@ -1,0 +1,23 @@
+const { chromium }=require('playwright');
+(async()=>{
+ const browser=await chromium.launch({headless:true});
+ const page=await browser.newPage({viewport:{width:1365,height:900}});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.goto('http://127.0.0.1:8765');
+ await page.getByRole('heading',{name:'Thun · Verein'}).waitFor();
+ await page.getByRole('button',{name:'Beispielorganisation 00001'}).click();
+ await page.getByLabel('Organisation suchen').fill('00099');
+ await page.getByRole('button',{name:'Suchen'}).click();
+ await page.getByRole('button',{name:'Beispielorganisation 00099'}).waitFor();
+ const rowCount=await page.locator('tbody tr').count();
+ await page.getByRole('button',{name:'Pausieren'}).click();
+ await page.getByRole('status').getByText('Pausiert').waitFor();
+ const download=page.waitForEvent('download');
+ await page.getByRole('button',{name:'Registerliste herunterladen'}).click();
+ const file=await download;
+ await page.setViewportSize({width:390,height:844});
+ await page.getByRole('heading',{name:'Thun · Verein'}).waitFor();
+ console.log(JSON.stringify({rowsAfterFilter:rowCount,download:file.suggestedFilename(),mobileWidth:390,errors}));
+ await browser.close();
+ if(errors.length)process.exit(1);
+})().catch(e=>{console.error(e);process.exit(1)});

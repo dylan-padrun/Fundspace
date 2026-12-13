@@ -1,0 +1,117 @@
+# Local application data and credentials (never commit)
+FundraisingFinderData/
+FundoraData/
+FundspaceData/
+data/
+profiles/
+researches/
+exports/
+logs/
+cache/
+settings.json
+parameters.json
+state.json
+progress.json
+profile.json
+*.jsonl
+*.json
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*credentials*
+*secrets*
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+*.pdf
+*.xlsx
+*.xls
+*.xlsm
+*.csv
+*.docx
+*.sqlite*
+*.db
+# Python and local development
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+*.log
+*.tmp
+*.bak
+*.zip
+*.bundle
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local font assets (downloaded by installer, not versioned)
+font-cache/
+*.ttf
+*.otf
+*.woff
+*.woff2
+
+# Additional local backup and private data formats
+backups/
+.Fundspace_Git_backup_*/
+*.7z
+*.tar
+*.tar.gz
+*.tgz
+*.xlsb
+*.parquet
+*.dump
+*.sqlite3
+*.jks
+*.keystore
+*.ppk
+
+# Local cross-process register lock
+request.lock
+
+# SQLite sidecar files (private working data)
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Local SQLite activation and pre-migration copies
+.sqlite-activated
+*.migration.lock
+FundraisingFinderData-backups/
+
+# Additional private database sidecars, snapshots and migration copies
+*.db-*
+*.sqlite*-*
+*.db.*
+*.sqlite*.*
+*.json.bak*
+*.jsonl.bak*
+FundoraData-backups/
+FundspaceData-backups/
+vor-sqlite-*/
+staging-*.db
+*.migration.lock
+
+# Platform-specific data roots and their local backups
+fundspace-backups/
+Fundspace-backups/
+
+# Phase C local proof dependencies and generated files
+node_modules/
+work/phasec/.venv/
+work/phasec/react/dist/
+work/phasec/react/node_modules/
