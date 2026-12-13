@@ -9,7 +9,7 @@
 - TypeScript-Prüfung und Vite-Build bestanden. API-/Starttests: 10 bestanden. Nach Anpassung von drei veralteten Launcher-Erwartungen an den freigegebenen Webstart: vollständige Python-Suite 387 bestanden (80,86 s).
 - Isolierter lokaler Start mit frischem temporärem Datenordner: Startseite, JS-Bundle, SQLite-Health und leere Rechercheübersicht je HTTP 200; fremder Host mit HTTP 403 zurückgewiesen. Keine echten Dienste kontaktiert.
 - `git diff --check`, Shell-Syntax und Python-Kompilierung bestanden. Keine Register-, Zefix- oder KI-Live-Abfrage und keine produktiven Arbeitsdaten geöffnet.
-- Technische Git-Checkpoints: `99188a6` und nachfolgende UI-Korrektur. Browser-/Tastatur-/Zoom- und Plattformprüfung offen; Chromium kann mangels `libnspr4.so` nicht starten. Noch keine Benutzerabnahme, kein RC-Tag und kein Push.
+- Technische Git-Checkpoints: `99188a6`, `5dc3c59`, `33ad31a`. Browser-/Tastatur-/Zoom- und Plattformprüfung offen; Chromium kann mangels `libnspr4.so` nicht starten. Noch keine Benutzerabnahme, kein RC-Tag und kein Push.
 
 ## Unveröffentlicht – Meine Recherchen (UI-Paket 3)
 - Übersicht mit Gemeinde, Datum, Anzahl gespeicherter Organisationen, Status, Suche und Statusfilter. Auswahl und Rückkehr zur Übersicht erhalten die Filter. Nach Downloadstart öffnet sich direkt die Detailansicht. Excel wird erst dort vorbereitet. Die Übersicht liest Metadaten und zählt gespeicherte Einträge in SQLite ohne Schemaänderung.
