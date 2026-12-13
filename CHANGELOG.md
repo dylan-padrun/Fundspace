@@ -5,7 +5,7 @@
 - Rechercheübersicht und Ergebnislisten mit Suche/Statusfilter, Fortschrittsanzeige, manueller Wiederaufnahme nach Neustart, Ergebnispaginierung, Profilverwaltung, KI-Auswahl/Start/Übersicht und Einstellungen an die bestehende Speicher- und Service-Schicht angebunden. KI-Vorschau zeigt nur Mengen und übermittelt keine PDF- oder Organisationsauszüge.
 - TypeScript-Prüfung und Vite-Build bestanden. API-/Starttests: 10 bestanden. Nach Anpassung von drei veralteten Launcher-Erwartungen an den freigegebenen Webstart: vollständige Python-Suite 387 bestanden (80,86 s).
 - `git diff --check`, Shell-Syntax und Python-Kompilierung bestanden. Keine Register-, Zefix- oder KI-Live-Abfrage und keine produktiven Arbeitsdaten geöffnet.
-- Browser-/Tastatur-/Zoom- und Plattformprüfung offen; Chromium startet in der Prüfumgebung wegen fehlender Systembibliotheken nicht. Noch keine Benutzerabnahme, kein RC-Tag und kein Push.
+- Technischer Git-Checkpoint: `99188a6`. Browser-/Tastatur-/Zoom- und Plattformprüfung offen; Chromium startet in der Prüfumgebung wegen fehlender Systembibliotheken nicht. Noch keine Benutzerabnahme, kein RC-Tag und kein Push.
 
 ## Unveröffentlicht – Meine Recherchen (UI-Paket 3)
 - Übersicht mit Gemeinde, Datum, Anzahl gespeicherter Organisationen, Status, Suche und Statusfilter. Auswahl und Rückkehr zur Übersicht erhalten die Filter. Nach Downloadstart öffnet sich direkt die Detailansicht. Excel wird erst dort vorbereitet. Die Übersicht liest Metadaten und zählt gespeicherte Einträge in SQLite ohne Schemaänderung.
