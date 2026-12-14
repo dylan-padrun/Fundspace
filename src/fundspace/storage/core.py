@@ -1,8 +1,8 @@
 import json,uuid,hashlib,datetime,re
 from pathlib import Path
-from fundspace.storage import journal
+from fundspace.storage import journal as journal
 from fundspace.storage.sqlite_store import SQLiteStore, DATABASE_NAME, StorageError
-import sqlite3
+import sqlite3 as sqlite3
 from fundspace.services.assessment_rules import RULE_VERSION, STATUSES, STATUS_ORDER, valid_research_needed
 from fundspace.platform_support import data_root
 ROOT=data_root()
@@ -21,9 +21,20 @@ def jobs():
     # Virtual job handles retain the existing UI/session contract, not disk paths.
     return [ROOT/'researches'/k/'state.json' for k in store().recent_research_ids()]
 
-def research_summaries():
-    return [(ROOT/'researches'/key, params, created, status, count)
-            for key, params, created, status, count in store().research_summaries()]
+def research_summaries(*, include_state=False):
+    rows = store().research_summaries()
+    return [(ROOT / 'researches' / key, params, created,
+             state if include_state or state is None else state['status'], count)
+            for key, params, created, state, count in rows]
+
+
+def is_partial(state, params):
+    """Use the same definition in the UI, API and Excel download."""
+    counters = state.get('counters', {})
+    limit, total = params.get('limit'), params.get('estimated_total')
+    return (state['status'] != 'Abgeschlossen'
+            or bool(counters.get('review') or counters.get('missing'))
+            or (limit is not None and total is not None and limit < total))
 
 
 def research_overview(p):

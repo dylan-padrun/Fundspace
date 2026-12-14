@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 from fundspace import platform_support as ps
-from fundspace.ui.ui_messages import explain
+from fundspace.services.user_messages import explain
 
 ROOT = Path(__file__).resolve().parents[1]
 

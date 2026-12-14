@@ -1,6 +1,6 @@
 """Pure analysis selection and status helpers; no network or UI dependencies."""
 from fundspace.storage import core
-from fundspace.ui import research_view
+from fundspace.services.views import research
 
 MODES = ('Alle Organisationen', 'Nur unbewertete Organisationen',
          'Nur veraltete Bewertungen', 'Nur fehlgeschlagene Bewertungen')
@@ -12,7 +12,7 @@ def keys(snapshot, profile, mode):
     if mode == MODES[3]:
         model = core.active_model()
         return [k for k,r in snapshot['records'].items() if core.assessment_failure(r, profile, model=model)]
-    return research_view.assessment_keys(snapshot,profile,mode==MODES[1],stale_only=mode==MODES[2])
+    return research.assessment_keys(snapshot,profile,mode==MODES[1],stale_only=mode==MODES[2])
 
 
 def counts(snapshot, profile):

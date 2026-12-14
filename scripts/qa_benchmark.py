@@ -9,7 +9,7 @@ import requests
 from openpyxl import load_workbook
 from fundspace.storage import core
 from fundspace.services import ai
-from fundspace.ui import assessment_view
+from fundspace.services.views import assessment as assessment_view
 
 
 def blocked(*args, **kwargs):

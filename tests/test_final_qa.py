@@ -1,6 +1,5 @@
 """Regression tests for durable incremental writes and current release contracts."""
 import io
-import json
 import re
 from pathlib import Path
 import pytest
@@ -116,10 +115,3 @@ def test_reference_catalogue_and_deterministic_subset(monkeypatch):
     def fail(*a,**k): pytest.fail('deterministic case must not call the model')
     monkeypatch.setattr(ai,'_request',fail)
     assert ai.evaluate({'name':'R71','purpose':'','form':'Verein'},PROFILE,info=INFO)['status']=='Weitere Abklärung erforderlich'
-
-
-def test_direct_streamlit_config_loopback():
-    import tomllib
-    conf=tomllib.loads(Path('.streamlit/config.toml').read_text())
-    assert conf['server']['address']=='127.0.0.1'
-    assert conf['browser']['gatherUsageStats'] is False

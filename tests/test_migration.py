@@ -5,7 +5,6 @@ import hashlib
 import io
 import json
 import sqlite3
-import threading
 from pathlib import Path
 
 import pytest
@@ -13,7 +12,7 @@ from openpyxl import load_workbook
 from fundspace.storage import core, legacy, journal, register_cache
 from fundspace.storage.migration import migrate, manifest, MARKER, migration_lock
 from fundspace.storage.sqlite_store import SQLiteStore, StorageError, DATABASE_NAME
-from fundspace.services import sources, ai, importer, request_control
+from fundspace.services import sources, ai, request_control
 
 from test_ai_quality import with_model_metadata
 
@@ -208,7 +207,7 @@ def test_legacy_request_deadline_when_no_global_state(tmp_path,monkeypatch):
 
 
 def test_sqlite_result_and_progress_atomic_rollback(tmp_path,monkeypatch):
-    root=active(tmp_path,monkeypatch); p=core.new_job({}); s=core.state(p)
+    active(tmp_path,monkeypatch); p=core.new_job({}); s=core.state(p)
     s['progress']={'3340':{'cursor':'','done':False,'pending':[U+'1']}}; core.checkpoint(p,s)
     before=deepcopy(s); other=core.state(p)
     with pytest.raises(StorageError): core.commit_result(p,s,'3340',U+'1',{'assessments':{'p':'invalid'}},'downloaded')
@@ -244,7 +243,7 @@ def test_migration_does_not_touch_network_or_inference(tmp_path,monkeypatch):
 
 @pytest.mark.parametrize('damage',['missing','invalid'])
 def test_active_request_state_corruption_fails_closed(tmp_path,monkeypatch,damage):
-    root=active(tmp_path,monkeypatch)
+    active(tmp_path,monkeypatch)
     with core.store().transaction(write=True) as conn:
         if damage=='missing': conn.execute('DELETE FROM request_state')
         else: conn.execute('UPDATE request_state SET payload=?',('null',))
@@ -283,7 +282,7 @@ def test_cleanup_imported_legacy_only_and_preserves_backup(tmp_path,monkeypatch)
 @pytest.mark.parametrize('damage',['changed-original','missing-backup','changed-backup','bad-db','missing-db'])
 def test_cleanup_protects_originals_on_unverified_state(tmp_path,monkeypatch,damage):
     from fundspace.storage.migration import cleanup_legacy
-    root=tmp_path/'local'; f=fixture(root); info=migrate(root)
+    root=tmp_path/'local'; fixture(root); info=migrate(root)
     if damage=='changed-original': write(root,'settings.json',{'user':'changed'})
     elif damage=='missing-backup': (Path(info['backup'])/'settings.json').unlink()
     elif damage=='changed-backup': write(Path(info['backup']),'settings.json',{'user':'changed'})

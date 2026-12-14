@@ -1,4 +1,4 @@
-"""Safe, actionable messages. Do not echo exceptions containing private data."""
+"""Safe API error messages. Do not echo exceptions containing private data."""
 def explain(error, action):
     from fundspace.services import request_control
     from fundspace.platform_support import CredentialError

@@ -18,7 +18,6 @@ profile.json
 .env
 .env.*
 !.env.example
-.streamlit/secrets.toml
 *credentials*
 *secrets*
 *.pem

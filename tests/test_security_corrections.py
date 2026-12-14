@@ -11,7 +11,7 @@ from fundspace.storage import core
 from fundspace.storage.migration import migrate
 from fundspace.storage.sqlite_store import ProfileUpdateConflict, StorageError
 from fundspace.platform_support import PrivateStorageError
-from fundspace.services import ai, sources, importer, request_control
+from fundspace.services import ai, sources, importer
 
 P={'id':'p','name':'Testverein','version':'1','text':'Kulturvermittlung'}
 INFO={'name':core.DEFAULT_MODEL,'digest':'synthetic-old'}
@@ -160,5 +160,5 @@ def test_progress_completed_across_pages_and_towns(monkeypatch,interrupted):
 def test_dependency_ranges_exclude_reported_vulnerable_versions():
     from packaging.requirements import Requirement
     reqs={r.name:r for r in map(Requirement,Path('requirements.txt').read_text().splitlines())}
-    assert '1.53.0' not in reqs['streamlit'].specifier and '1.54.0' in reqs['streamlit'].specifier
+    assert 'streamlit' not in reqs
     assert '6.12.1' not in reqs['pypdf'].specifier and '7.1.1' not in reqs['pypdf'].specifier and '7.2.0' in reqs['pypdf'].specifier

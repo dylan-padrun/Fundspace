@@ -378,12 +378,13 @@ class SQLiteStore:
             for row in rows:
                 try:
                     params = decode(row['parameters'])
-                    status = decode(row['state'])['status']
+                    state = decode(row['state'])
+                    status = state['status']
                     if not isinstance(params, dict) or not isinstance(status, str):
                         raise StorageError('Ungültige Recherche.')
                 except (StorageError, TypeError, KeyError):
-                    params, status = None, None
-                result.append((row['id'], params, row['created_at'], status, row['stored']))
+                    params, state = None, None
+                result.append((row['id'], params, row['created_at'], state, row['stored']))
             return result
 
     def research_overview(self, research_id):

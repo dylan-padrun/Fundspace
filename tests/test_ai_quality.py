@@ -4,9 +4,9 @@ import pytest
 import requests
 from pypdf import PdfWriter
 from openpyxl import load_workbook
-from fundspace.services import ai, assessment_rules as rules
+from fundspace.services import ai
 from fundspace.storage import core
-from fundspace.ui.research_view import assessment_keys
+from fundspace.services.views.research import assessment_keys
 
 RECORD={'name':'Beispiel GmbH','form':'GmbH','town':'Beispielort','purpose':'Angebote für Kinder und Familien.','raw':{'private':'not-in-prompt'},'notes':[{'text':'not-in-prompt'}]}
 PROFILE={'id':'p','version':'v1','text':'Kulturelle Bildung für Kinder. Region Beispielort. Keine Partnerschaften mit kinderunverträglichen Tätigkeitsbereichen.'}
@@ -103,7 +103,7 @@ def test_missing_purpose_does_not_generate(monkeypatch):
 
 def test_missing_model_and_cloud_rejected(monkeypatch):
     for models in ([],[{'name':ai.MODEL,'size':1,'digest':'d','remote_host':'external'}]):
-        monkeypatch.setattr(ai,'_request',lambda *a,**k:{'models':models})
+        monkeypatch.setattr(ai,'_request',lambda *a,models=models,**k:{'models':models})
         with pytest.raises(ai.AIError): ai.model_info()
     monkeypatch.setattr(ai,'_request',lambda method,path,**k: {'models':[{'name':ai.MODEL,'size':100,'digest':'d'}]} if path=='tags' else {'capabilities':['completion']})
     assert ai.model_info()=={'name':ai.MODEL,'digest':'d'}

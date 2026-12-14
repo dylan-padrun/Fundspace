@@ -4,7 +4,6 @@ import pytest
 import requests
 from fundspace.storage import core, register_cache
 from fundspace.services import sources, importer
-from fundspace.ui.ui_sidebar import status_markup
 
 TOWN={'bfsId':3340,'name':'Rapperswil-Jona','canton':'SG'}
 OTHER={'bfsId':3342,'name':'Eschenbach (SG)','canton':'SG'}
@@ -101,10 +100,6 @@ def test_catalog_validation(monkeypatch):
     assert sources.catalogs(None)==([TOWN,OTHER],[FORM])
     monkeypatch.setattr(sources,'zefix',lambda path,auth: [TOWN,TOWN] if path=='/community' else [FORM])
     with pytest.raises(ValueError): sources.catalogs(None)
-
-def test_sidebar_check_time():
-    assert 'Letzte Prüfung: erfolgreich' in status_markup(True,{'ok':True,'date':'2026-11-28T20:00:00+00:00'})
-    assert 'fehlgeschlagen' in status_markup(True,{'ok':False,'date':'2026-11-28T20:00:00+00:00'})
 
 def test_corrupt_checkpoint_fails_closed(local):
     p=job(); (p/'state.json').write_text('{broken',encoding='utf8')

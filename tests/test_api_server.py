@@ -1,5 +1,3 @@
-from pathlib import Path
-from unittest.mock import patch
 
 import pytest
 from fastapi.testclient import TestClient
@@ -154,3 +152,60 @@ def test_openai_access_check_is_explicit_and_uses_service(local_api, monkeypatch
     assert response.status_code == 200
     assert response.json()["model"]
     assert checked == [True]
+
+
+def test_local_assessment_binds_preview_and_resolves_model(local_api, monkeypatch):
+    from fundspace import api_server as api
+
+    client, _ = local_api
+    path = core.new_job({"manual": True})
+    core.manual(path, "Test", "Verein", "Ort", "Sport", "Test")
+    profile = {"id": "club", "version": "v1", "text": "Testprofil"}
+    monkeypatch.setattr(core, "profiles", lambda: {"club": profile})
+    monkeypatch.setattr(api, "_AI_WORKER", {})
+    calls = []
+    verified = {"name": core.DEFAULT_MODEL, "digest": "test-digest"}
+    monkeypatch.setattr(api.ai, "model_info", lambda: verified)
+    monkeypatch.setattr(api.ai, "run_batch", lambda *args: calls.append(args[4]) or 0)
+    selection = {"job_id": path.name, "profile_id": "club", "mode": "Alle Organisationen"}
+
+    def preview():
+        response = client.get("/api/assessments/preview", params=selection)
+        assert response.status_code == 200
+        return response.json()
+
+    first = preview()
+    assert first["provider"] == "ollama" and first["to_process"] == 1
+    profile["version"] = "v2"
+    assert client.post("/api/assessments", json={**selection, "confirmation": first["confirmation"]}).status_code == 409
+    second = preview()
+    core.manual(path, "Weitere", "Verein", "Ort", "Musik", "Test")
+    assert client.post("/api/assessments", json={**selection, "confirmation": second["confirmation"]}).status_code == 409
+    assert calls == []
+    result = client.post("/api/assessments", json={**selection, "confirmation": preview()["confirmation"]})
+    assert result.status_code == 200 and result.json()["count"] == 2
+    api._AI_WORKER["thread"].join(timeout=3)
+    assert calls == [verified]
+    assert not api._AI_WORKER_LOCK.locked()
+
+
+def test_busy_worker_rejects_new_job_before_creation(local_api, monkeypatch):
+    from fundspace import api_server as api
+
+    client, _ = local_api
+    with api._AI_WORKER_LOCK:
+        assert client.post("/api/researches", json={}).status_code == 409
+    assert client.get("/api/researches").json() == []
+
+
+@pytest.mark.parametrize("status", ["Limit erreicht", "Abgeschlossen"])
+def test_partial_flag_matches_download(local_api, status):
+    client, _ = local_api
+    path = core.new_job({"towns": [{"name": "Test"}], "limit": 1, "estimated_total": 2})
+    state = core.state(path)
+    state["status"] = status
+    core.checkpoint(path, state)
+    assert client.get("/api/researches").json()[0]["partial"]
+    assert client.get(f"/api/researches/{path.name}/results").json()["partial"]
+    download = client.get(f"/api/researches/{path.name}/export")
+    assert "_Teilstand.xlsx" in download.headers["content-disposition"]

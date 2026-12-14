@@ -38,11 +38,7 @@ def build(p, profile, snapshot, *, model, prepared_rows):
         for c in row: c.alignment=Alignment(vertical='top',wrap_text=True)
     params=core.parameters(p)
     status = s['status']
-    counters = s.get('counters', {})
-    limit = params.get('limit')
-    total = params.get('estimated_total')
-    partial = (status != 'Abgeschlossen' or bool(counters.get('review') or counters.get('missing'))
-               or (limit is not None and total is not None and limit < total))
+    partial = core.is_partial(s, params)
     m=w.create_sheet('Metadaten')
     add(m,['Status',s['status']])
     add(m,['Teilbestand', 'Ja' if partial else 'Nein (Auftrag abgeschlossen; keine Garantie der Registerabdeckung)'])

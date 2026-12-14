@@ -3,7 +3,7 @@ import pytest
 import requests
 from fundspace.services import ai
 from fundspace.storage import core
-from fundspace.ui import ui_export, assessment_view
+from fundspace.services.views import assessment as assessment_view
 
 A={'name':'qwen3:8b','digest':'old','size':100}
 B={'name':'gemma3:12b','digest':'new','size':200}
@@ -63,17 +63,13 @@ def test_missing_or_replaced_model_no_fallback(local):
     assert all(c[1]!='generate' for c in calls)
 
 
-def test_switch_stale_history_export_and_failure(local):
+def test_switch_stale_history_and_failure(local):
     p=core.new_job({}); core.manual(p,'Test','Verein','Ort','Kulturförderung','Test')
     s=core.state(p); k=next(iter(s['records'])); r=s['records'][k]
     info=ai.save_model(A['name']); ai.run_batch(p,s,[k],P,info)
-    old=r['assessments']['p'].copy(); cache={}; before=ui_export.prepare(p,s,P,cache)
+    old=r['assessments']['p'].copy()
     ai.save_model(B['name']); assert core.assessment(r,P)['status']=='Bewertung veraltet'
     assert assessment_view.keys(s,P,assessment_view.MODES[2])==[k]
-    after=ui_export.prepare(p,s,P,cache); assert before[0]!=after[0]
-    import io
-    from openpyxl import load_workbook
-    assert load_workbook(io.BytesIO(after[1]))['Ergebnisse']['E2'].value=='Bewertung veraltet'
     ai.run_batch(p,s,[k],P,ai.model_info()); assert r['assessment_history']['p']==[old]
     core.store_assessment_failure(r,P,'Testfehler',ai.model_info()); assert core.assessment(r,P)['status']=='Bewertung fehlgeschlagen'
     ai.save_model(A['name']); assert core.assessment(r,P)['status']=='Bewertung veraltet'

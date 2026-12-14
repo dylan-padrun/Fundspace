@@ -4,9 +4,28 @@
 
 ## Unveröffentlicht
 
+### Arbeitssitzung · 14.12.2026
+
+- **Korrigiert** – API-Ladefehler in der React-Oberfläche blockieren nicht mehr die übrigen unabhängigen Bereiche. Erfolgreiche Antworten bleiben sichtbar; fehlgeschlagene Bereiche werden benannt. Ergebnisliste und Bewertungsübersicht laden ebenfalls unabhängig.
+- **Korrigiert** – Bei 200 % Zoom und schmalem Fenster konnten Seitenaktionen die Seite horizontal verbreitern. Karten und Tabellen begrenzen jetzt ihre Mindestbreite; Aktionen dürfen umbrechen.
+- **Abgenommen und bereinigt** – Die Nutzerin hat am 14.12.2026 die praktische Abnahme der React-Anwendung und Migration bestätigt. Danach wurden der Streamlit-Einstieg, dessen Oberfläche, Konfiguration, spezifische Tests und Abhängigkeit entfernt. Reine Auswahl-, Status- und Fehlermeldungshelfer liegen nun bei den Services.
+- **Geprüft** – Nach dem Entfernen der Streamlit-spezifischen Tests 305 Python-Tests bestanden mit temporärer Umgebung unter `/tmp/fscheck`; Ruff (F, B012, B023), TypeScript und Vite-Build bestanden. Der reproduzierbare Offline-Browserlauf in `scripts/qa_browser_offline_server.py` und `scripts/qa_browser_offline.cjs` bestand für Ladefehler, Pause/Fortsetzung, Modellwechsel, OpenAI-Bestätigung, synthetische Bewertung, bewerteten Excel-Download, Tastaturfokus sowie Reflow bei 100 % (1440, 960, 390 und 320 CSS-Pixel) und 200 % (640 CSS-Pixel). Die exportierte Arbeitsmappe hatte sechs sichtbare Spalten und die synthetische Bewertung «Geeignet». Es traten keine Browserfehler oder horizontalen Seitenüberläufe auf. Debian-Bibliotheken wurden ausschliesslich nach `/tmp/fs-libs` entpackt und Chromium per `LD_LIBRARY_PATH` gestartet; keine Systeminstallation. Keine Register- oder OpenAI-Liveaufrufe.
+- **Zusatzprüfung** – 85 gezielte Plattform-, Migrations-, Datenbank-, Projektstruktur-, Start- und Release-Workflowtests bestanden. Auf dem Linux-Host sind weder Wine noch PowerShell, CMD, WSL oder eine Windows-VM verfügbar. Credential-Manager-Verhalten ist automatisiert mit einem simulierten Windows-Backend geprüft; die Nutzerin hat die praktische Windows-Abnahme separat bestätigt.
+- **Offen** – Die Aufteilung von `main.tsx` in API-, Zustands- und Komponentenmodule bleibt ein separater Architekturpunkt. Keine Live-Registerabfragen oder kostenpflichtigen Aufrufe.
+
+### Übergabe für die nächste Sitzung · 13.12.2026
+
+**Startsatz für morgen**
+«Lies AGENTS.md und die Übergabe im CHANGELOG.md. Setze den Clean-Code-Review von Fundspace am letzten Git-Checkpoint fort. Behebe belegte Fehler, teste offline und dokumentiere die Ergebnisse.»
+
+- **Erledigt** – Detailnavigation, Profil- und Rechercheauswahl, veraltete Suchergebnisse, Ollama-Modellprüfung, Bindung des KI-Starts an die Vorschau, parallele Auftragsstarts und einheitliche Teilstandskennzeichnung korrigiert. Zusätzliche Datenbankabfragen je Recherche entfernt. React-Code formatiert und ungenutzten Python-Code bereinigt.
+- **Geprüft** – 388 Python-Tests bestanden, eine Warnung zum Starlette-Testclient mit httpx. TypeScript, Vite-Build und Ruff (F, B012, B023) bestanden. Chromium mit temporärer SQLite-Datenbank, synthetischem PDF und simulierten Register- und KI-Diensten erfolgreich für Öffnen, Suche, Excel-Download, Profilanlage, lokale Bewertung, Einstellungen und Rechercheassistent. Linux-Testaufbau unter /tmp/fscheck und /tmp/fs-tools ist temporär.
+- **Hier weiterarbeiten** – Die grosse Datei src/fundspace/web/frontend/src/main.tsx auf sinnvolle Trennung von API-Zugriff, Zustandsverwaltung und Komponenten prüfen.
+- **Erledigt am 14.12.2026** – Praktische Abnahme bestätigt; Streamlit-Rückweg danach entfernt. Die damaligen offenen Browser- und Migrationsprüfungen sind im aktuellen Sitzungsprotokoll dokumentiert.
+
 ### Anwendung
 
-- `Starten.bat` startet unter Windows die React-Oberfläche mit FastAPI auf `127.0.0.1:8501`. Streamlit bleibt bis zur Abnahme als Rückweg erhalten. Die Startskripte und Passwortspeicher für macOS und Linux entfallen. Der Windows-Datenordner und bestehende Zugangsdaten bleiben kompatibel.
+- `Starten.bat` startet unter Windows die React-Oberfläche mit FastAPI auf `127.0.0.1:8501`. Nach bestätigter praktischer Abnahme ist der frühere Streamlit-Rückweg entfernt. Die Startskripte und Passwortspeicher für macOS und Linux entfallen. Der Windows-Datenordner und bestehende Zugangsdaten bleiben kompatibel.
 - «Meine Recherchen» ist der Einstieg. Gespeicherte Listen lassen sich durchsuchen und nach Status filtern. Die Detailansicht zeigt Fortschritt und Ergebnisse in Seiten zu 50 Einträgen. Nach einem Neustart lässt sich die Recherche manuell fortsetzen.
 - Im Assistenten sind Gemeinden und Rechtsformen durchsuchbar. Filtern erhält die Auswahl und löst keinen Registerabruf aus.
 - Beim Wechsel zwischen Anlegen und Bearbeiten eines Vereinsprofils setzt sich das Formular zurück. KI-Auswahl, Fortschritt, Ergebnisse und Excel-Export stehen auf einer Seite.
@@ -16,7 +35,7 @@
 
 Der Nutzer hat den Windows-Start bestätigt. Beim Wechsel auf Windows als einzige Laufzeitplattform bestanden 384 Python-Tests. TypeScript-Prüfung und Vite-Build waren im Zuge der Umstellung erfolgreich. Die technischen Stände sind unter `99188a6`, `5dc3c59`, `33ad31a` und `a77b799` verfügbar.
 
-Die vollständige praktische Abnahme steht aus. Offen sind insbesondere die Nutzerwege einschliesslich Excel, Browserbedienung mit Tastatur und Zoom, Credential Manager, Update und Rückkehr mit einer Datenkopie sowie echte Register- und Modellprüfungen. Der Browserstart auf dem Linux-Testhost scheiterte an der fehlenden Bibliothek `libnspr4.so`.
+Die praktische Abnahme der Nutzerwege und Migration wurde am 14.12.2026 von der Nutzerin bestätigt. Die dokumentierte Linux-Prüfung deckte Tastatur, Zoom, Recherche, Bewertung und Excel mit simulierten Diensten ab. Echte Register- und Modellprüfungen sind keine Offline-Abnahme und wurden nicht ausgeführt. Der frühere Browserstart auf dem Linux-Testhost scheiterte an der fehlenden Bibliothek `libnspr4.so`; später wurde Chromium mit Bibliotheken unter `/tmp` erfolgreich betrieben.
 
 ### Dokumentation
 

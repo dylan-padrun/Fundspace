@@ -1,1 +1,0 @@
-"""Fundspace design modules."""

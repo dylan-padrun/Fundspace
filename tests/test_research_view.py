@@ -1,7 +1,7 @@
 import io
 from fundspace.storage import core
-from fundspace.ui import research_view
-from fundspace.ui.ui_messages import explain
+from fundspace.services.views import research as research_view
+from fundspace.services.user_messages import explain
 from openpyxl import load_workbook
 
 def test_labels_no_internal_ids():

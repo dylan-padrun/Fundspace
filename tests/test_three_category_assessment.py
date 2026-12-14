@@ -6,7 +6,7 @@ import pytest
 from openpyxl import load_workbook
 from fundspace.services import ai, assessment_rules as rules
 from fundspace.storage import core
-from fundspace.ui import assessment_view as view
+from fundspace.services.views import assessment as view
 from test_ai_quality import RECORD, PROFILE, INFO, mock_generate
 from test_ai_assessment_qa import qa
 

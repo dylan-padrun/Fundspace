@@ -5,7 +5,7 @@ import pytest
 from openpyxl import load_workbook
 from fundspace.services import ai
 from fundspace.storage import core
-from test_ai_quality import RECORD, PROFILE, INFO, ANSWER, mock_generate, make_batch
+from test_ai_quality import RECORD, PROFILE, INFO, mock_generate, make_batch
 
 
 def test_total_failure_exposes_both_attempts_in_export(tmp_path,monkeypatch):

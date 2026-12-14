@@ -1,4 +1,4 @@
-"""Pure view helpers shared by the UI and tests."""
+"""Pure research presentation helpers shared by the API and tests."""
 from datetime import datetime
 from fundspace.storage import core
 

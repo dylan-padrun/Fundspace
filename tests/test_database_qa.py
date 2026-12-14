@@ -10,7 +10,7 @@ import sys
 import time
 
 import pytest
-from fundspace.storage import core, legacy
+from fundspace.storage import legacy
 from fundspace.storage.migration import migrate, cleanup_legacy, manifest, MARKER
 from fundspace.storage.sqlite_store import SQLiteStore, StorageError
 
@@ -120,7 +120,7 @@ def test_logical_payload_corruption_detected_on_start(tmp_path):
 
 def test_profile_version_immutable(tmp_path):
     from fundspace.storage.sqlite_store import ProfileVersionConflict
-    from fundspace.ui.ui_messages import explain
+    from fundspace.services.user_messages import explain
     db=SQLiteStore(tmp_path/'fundspace.db'); p={'id':'p','version':'hash','name':'Test','text':'Original'}
     db.save_profile(p)
     state=population(2)

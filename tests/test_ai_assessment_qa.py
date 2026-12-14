@@ -74,7 +74,7 @@ def test_remote_model_rejected_before_inference(monkeypatch):
 
 
 def test_record_failure_counts_both_attempts(monkeypatch):
-    calls=fake(monkeypatch,answer={'status':'invalid','reason':'Test.'}); events=[]
+    fake(monkeypatch,answer={'status':'invalid','reason':'Test.'}); events=[]
     summary=qa.execute(qa.catalogue()[:1],['test:local'],1,events.append)
     assert summary['complete'] and summary['models']['test:local']['technical_failures']==1
     row=next(e for e in events if e['event']=='case'); assert row['generations']==2 and not row['exact_match']

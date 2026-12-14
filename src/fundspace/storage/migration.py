@@ -1,12 +1,11 @@
 """One-time, local JSON/JSONL migration. No credentials, network or model calls.
 
-Run before Streamlit with every older Fundspace process closed. Original data
+Run before the application with every older Fundspace process closed. Original data
 is read only. A verified backup and a staging database precede activation.
 """
 from contextlib import contextmanager
 from datetime import datetime, timezone
 import hashlib
-import json
 import os
 from pathlib import Path
 import shutil
@@ -14,7 +13,7 @@ import sqlite3
 import sys
 import uuid
 
-from fundspace.storage import legacy, journal
+from fundspace.storage import legacy
 from fundspace.platform_support import private_dir, private_file, protect_private_tree
 from fundspace.storage.sqlite_store import SQLiteStore, StorageError, DATABASE_NAME, CACHE_FIELDS, SCHEMA_VERSION
 
