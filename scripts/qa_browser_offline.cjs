@@ -35,14 +35,32 @@ async function main() {
   await page.getByRole('button', { name: 'Recherche', exact: true }).click();
   await page.unroute('**/api/settings');
 
-  // A narrow first table column used to break even «Thun» into multiple lines.
+  // Covers must not obscure the title or the open action at narrow widths.
   await page.setViewportSize({ width: 320, height: 540 });
-  const compactRow = await page.getByText('Thun', { exact: true }).evaluate((title) => {
-    const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
-    const open = title.closest('tr').querySelector('button').getBoundingClientRect();
-    return title.offsetHeight <= lineHeight + 1 && open.right <= innerWidth &&
-      document.documentElement.scrollWidth === innerWidth;
-  });
+  async function checkEntry(view) {
+    const entry = page.locator(`.${view} .entry`);
+    await entry.waitFor();
+    return entry.evaluate((item) => {
+      const title = item.querySelector('h2');
+      const cover = item.querySelector('.print').getBoundingClientRect();
+      const open = item.querySelector('button').getBoundingClientRect();
+      const text = title.getBoundingClientRect();
+      const singleLine = text.height <= parseFloat(getComputedStyle(title).lineHeight) + 1;
+      const separate = cover.right <= text.left || cover.bottom <= text.top;
+      return title.textContent === 'Thun' && singleLine && separate && open.right <= innerWidth &&
+        document.documentElement.scrollWidth === innerWidth;
+    });
+  }
+  const compactGallery = await checkEntry('gallery');
+  await page.getByRole('button', { name: 'Liste', exact: true }).click();
+  const compactList = await checkEntry('list');
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.getByRole('button', { name: 'Galerie' }).click();
+  await page.locator('.gallery .open').hover();
+  const reducedMotion = await page.locator('.entry').evaluate(
+    (entry) => entry.getAnimations({ subtree: true }).length === 0,
+  );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.getByRole('button', { name: 'Neue Recherche' }).click();
   await page.getByRole('checkbox').first().check();
   await page.getByRole('searchbox').focus();
@@ -99,7 +117,9 @@ async function main() {
 
   await browser.close();
   const result = {
-    compactRow,
+    compactGallery,
+    compactList,
+    reducedMotion,
     keyboardSkippedList,
     partialLoadSurvived,
     pauseResume: true,
@@ -112,7 +132,7 @@ async function main() {
     pageErrors: errors,
   };
   console.log(JSON.stringify(result, null, 2));
-  if (!compactRow || !keyboardSkippedList || !partialLoadSurvived ||
+  if (!compactGallery || !compactList || !reducedMotion || !keyboardSkippedList || !partialLoadSurvived ||
       !keyboardReachedControl || !keyboardReachedAnalysis || errors.length ||
       layouts.some((layout) => layout.scrollWidth > layout.clientWidth)) process.exit(1);
 }

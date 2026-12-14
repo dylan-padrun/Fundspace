@@ -129,7 +129,7 @@ export function renderAssessmentPage(state: Props) {
             : 'Ollama verarbeitet die Auswahl lokal.'}
         </p>
         {activeForSelection && (
-          <p role="status">
+          <p role="status" className="processing">
             Bewertung läuft: {assessment.processed || 0} von{' '}
             {assessment.count || assessmentPreview?.to_process || 0} verarbeitet. Die Ergebnisse werden
             lokal gespeichert.

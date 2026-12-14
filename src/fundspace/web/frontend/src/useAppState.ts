@@ -17,6 +17,8 @@ export function useAppState() {
   const [catalogs, setCatalogs] = useState<Catalogs | null>(null),
     [jobs, setJobs] = useState<Research[]>([]),
     [profiles, setProfiles] = useState<Profile[]>([]);
+  const [researchView, setResearchView] = useState<'gallery' | 'list'>('gallery');
+  const [researchesLoaded, setResearchesLoaded] = useState(false);
   const [jobId, setJobId] = useState(''),
     [profileId, setProfileId] = useState(''),
     [rows, setRows] = useState<Result[]>([]),
@@ -72,8 +74,10 @@ export function useAppState() {
       if (!current) return;
       const errors: string[] = [];
       const [j, p, c, s, a] = loaded;
-      if (j.status === 'fulfilled') setJobs(j.value);
-      else errors.push('Recherchen');
+      if (j.status === 'fulfilled') {
+        setJobs(j.value);
+        setResearchesLoaded(true);
+      } else errors.push('Recherchen');
       if (p.status === 'fulfilled') setProfiles(p.value);
       else errors.push('Vereinsprofile');
       if (c.status === 'fulfilled') setCatalogs(c.value);
@@ -224,6 +228,8 @@ export function useAppState() {
     query,
     refresh,
     researchQuery,
+    researchesLoaded,
+    researchView,
     resetSearchSelection,
     resultMeta,
     resultPage,
@@ -246,6 +252,7 @@ export function useAppState() {
     setProfileId,
     setQuery,
     setResearchQuery,
+    setResearchView,
     setResultPage,
     setSelected,
     setSpeed,

@@ -4,7 +4,14 @@
 
 ## Unveröffentlicht
 
-### Neue Oberfläche · 14.12.2026
+### Recherchegalerie und Liste · 14.12.2026
+
+- Die Galerie ist die neue Startansicht. Die kompakte Liste übernimmt Suche und Statusfilter beim Wechsel. Jede Recherche erhält aus ihrer Kennung ein lokal erzeugtes geometrisches Muster. Die 36 Kombinationen aus Farbe und Form können sich wiederholen. Die Navigation steht links, bei schmalen Fenstern oben. Die fünf Schritte im Assistenten stehen über dem Arbeitsbereich.
+- Muster reagieren auf Maus und Tastatur. Unterstützte Browser animieren den Wechsel zwischen Galerie und Liste. Bei reduzierter Bewegung entfallen die Animationen. Ein Text zeigt den Status auch während laufender Abrufe und Bewertungen.
+- 305 Python-Tests bestanden mit einer Starlette-Warnung zum httpx-Testclient. TypeScript und Vite-Build bestanden. Chromium prüfte beide Ansichten bei 320 CSS-Pixeln, die Einstellung für reduzierte Bewegung, Tastaturbedienung, Entwurf, Ladefehler, Pause und Fortsetzung, Modellwechsel, simulierte OpenAI-Bewertung und Excel-Download. Ein weiterer Offline-Lauf mit synthetischen Daten prüfte alle fünf Schritte, Filter, lange Namen sowie leere Listen bei elf Fenstergrössen von 320 bis 3840 CSS-Pixeln.
+- Prüfung unter Linux mit simulierten Diensten. Für 200 % Zoom wurden entsprechende CSS-Fenstergrössen verwendet. Die praktische Windows-Abnahme mit echtem Browserzoom sowie Live-Register- und Modellprüfungen bleiben offen.
+
+### Erster Oberflächenentwurf · 14.12.2026 · abgelöst
 
 - Eine gemeinsame Navigation führt zu allen vier Bereichen. Die Startseite zeigt eine lokal eingebundene Alpenillustration, die Aktion für eine neue Recherche und die gespeicherten Recherchen mit Suchfeld und Statusfilter. Schmale Fenster zeigen die Einträge untereinander.
 - Der Assistent zeigt erreichte Schritte und die aktuelle Auswahl. Angefangene Auswahlen lassen sich im selben Tab fortsetzen oder zurücksetzen. Mit der Tastatur können lange Listen übersprungen werden. Die Detailseite, KI-Bewertungen, Vereinsprofile und Einstellungen verwenden gemeinsame Formularelemente, Symbole und Statusfarben mit Text.

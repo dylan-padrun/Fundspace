@@ -6,9 +6,9 @@ Starte unter Windows `Starten.bat` und öffne [Fundspace im Browser](http://127.
 
 ## Oberfläche und Navigation
 
-Du startest auf **Meine Recherchen**. Über die obere Navigation wechselst du zwischen Recherche, KI-Bewertungen, Vereinsprofilen und Einstellungen. Die Fusszeile zeigt die lokale Konfiguration und die Version. «Zefix-Zugang hinterlegt» sagt aus, dass Zugangsdaten gespeichert sind. Den aktuellen Verbindungsstatus prüfst du in den Einstellungen.
+Du startest auf **Meine Recherchen**. Links wechselst du zwischen Recherche, KI-Bewertungen, Vereinsprofilen und Einstellungen. Darunter stehen die lokale Konfiguration und die Version. In schmalen Fenstern findest du die Navigation oben und die Systemangaben am Seitenende. «Zefix-Zugang hinterlegt» sagt aus, dass Zugangsdaten gespeichert sind. Den aktuellen Verbindungsstatus prüfst du in den Einstellungen.
 
-Mit **Neue Recherche** öffnest du den Assistenten. Seine fünf Schritte stehen links, in schmalen Fenstern oberhalb der aktuellen Aufgabe. Bereits bearbeitete Schritte erreichst du mit der Maus oder mit Tab und Eingabetaste. Bei langen Auswahllisten erreichst du direkt nach dem Suchfeld mit Tab die Schaltfläche «Zum Listenende».
+Mit **Neue Recherche** öffnest du den Assistenten. Seine fünf Schritte stehen über der aktuellen Aufgabe. Bereits bearbeitete Schritte erreichst du mit der Maus oder mit Tab und Eingabetaste. Bei langen Auswahllisten erreichst du direkt nach dem Suchfeld mit Tab die Schaltfläche «Zum Listenende».
 
 Über **Meine Recherchen** kommst du zur Übersicht zurück. Hast du bereits Gemeinden ausgewählt, kannst du im selben geöffneten Browserfenster mit **Entwurf fortsetzen** weiterarbeiten. **Auswahl zurücksetzen** öffnet den ersten Schritt mit leerer Auswahl. Erst mit «Download starten» wird die Recherche gespeichert.
 
@@ -26,7 +26,11 @@ Fundspace sendet jeweils eine Registeranfrage und wartet vor der nächsten den g
 
 ## Meine Recherchen
 
-Gespeicherte Recherche öffnen, Fortschritt und Status prüfen. Während eines Downloads kann pausiert werden; eine bereits laufende HTTP-Anfrage wird gegebenenfalls erst abgeschlossen. Fortsetzung nach Abbruch oder Neustart nur manuell. Die auftragsbezogene Abrufgeschwindigkeit wird angezeigt; ältere Aufträge ohne Auswahl nutzen 10 Sekunden. Ein gestarteter Worker kann weiterlaufen, solange der lokale Fundspace-Server läuft, auch wenn die Browserseite geschlossen wurde; zum Beenden zuerst pausieren und danach das Server-Konsolenfenster schliessen.
+Mit den Schaltflächen neben dem Statusfilter wechselst du zwischen **Galerie** und **Liste**. Die Suche filtert nach Gemeinde oder Datum. Die Zahl neben «Meine Recherchen» zeigt, wie viele Einträge zur Auswahl passen. Das Muster hilft dir, eine Recherche wiederzuerkennen. Es entsteht lokal aus der Kennung. Den aktuellen Status liest du neben dem farbigen Punkt oder dem laufenden Kreis ab.
+
+Klicke auf eine Karte oder Zeile, um die Recherche zu öffnen. Mit der Tastatur erreichst du den Pfeil über Tab und öffnest die Recherche mit der Eingabetaste. Wenn du in Windows reduzierte Bewegung einstellst und dein Browser diese Einstellung übernimmt, zeigt Fundspace die Ansichten ohne Animationen.
+
+Öffne eine gespeicherte Recherche, um Fortschritt und Status zu prüfen. Während eines Downloads kann pausiert werden; eine bereits laufende HTTP-Anfrage wird gegebenenfalls erst abgeschlossen. Fortsetzung nach Abbruch oder Neustart nur manuell. Die auftragsbezogene Abrufgeschwindigkeit wird angezeigt; ältere Aufträge ohne Auswahl nutzen 10 Sekunden. Ein gestarteter Worker kann weiterlaufen, solange der lokale Fundspace-Server läuft, auch wenn die Browserseite geschlossen wurde; zum Beenden zuerst pausieren und danach das Server-Konsolenfenster schliessen.
 
 Organisationen manuell ergänzen, wenn sie nicht im Register enthalten sind. Die Herkunft bleibt kenntlich. «Excel herunterladen» exportiert alle gespeicherten Organisationen ohne profilbezogene Bewertungen, unabhängig vom Suchfilter. Fehlende Zwecktexte bleiben leer; Teilbestände werden ausgewiesen.
 
