@@ -4,6 +4,11 @@
 
 ## Unveröffentlicht
 
+### Frontend-Struktur
+
+- Der React-Einstieg bindet die Anwendung ein. API-Transport und Excel-Download, Anwendungszustand und Ladeeffekte, Navigation, Seitenansichten sowie gemeinsame UI-Komponenten liegen in eigenen Modulen. Der ausgelieferte Vite-Build wurde neu erstellt.
+- Offline geprüft mit temporären Abhängigkeiten unter `/tmp`. 305 Python-Tests bestanden, mit einer Starlette-Warnung zum Testclient mit httpx. TypeScript einschliesslich Prüfung ungenutzter Deklarationen und der Vite-Build bestanden. Der bestehende Chromium-Test bestand mit synthetischen Daten für unabhängige Ladefehler, Pause und Fortsetzung, Modellwechsel, OpenAI-Bestätigung, Excel-Download, Tastaturfokus und Reflow bis 320 CSS-Pixel. Ein zusätzlicher Chromium-Lauf mit gesperrten externen Browseranfragen prüfte Full HD, QHD und 4K sowie die zu 200 % Zoom entsprechenden CSS-Viewports ohne horizontale Seitenüberläufe. Windows, Live-Register und echte Modellinferenz wurden für diesen Umbau nicht erneut geprüft.
+
 ### Arbeitssitzung · 14.12.2026
 
 - **Korrigiert** – API-Ladefehler in der React-Oberfläche blockieren nicht mehr die übrigen unabhängigen Bereiche. Erfolgreiche Antworten bleiben sichtbar; fehlgeschlagene Bereiche werden benannt. Ergebnisliste und Bewertungsübersicht laden ebenfalls unabhängig.
@@ -11,7 +16,7 @@
 - **Abgenommen und bereinigt** – Die Nutzerin hat am 14.12.2026 die praktische Abnahme der React-Anwendung und Migration bestätigt. Danach wurden der Streamlit-Einstieg, dessen Oberfläche, Konfiguration, spezifische Tests und Abhängigkeit entfernt. Reine Auswahl-, Status- und Fehlermeldungshelfer liegen nun bei den Services.
 - **Geprüft** – Nach dem Entfernen der Streamlit-spezifischen Tests 305 Python-Tests bestanden mit temporärer Umgebung unter `/tmp/fscheck`; Ruff (F, B012, B023), TypeScript und Vite-Build bestanden. Der reproduzierbare Offline-Browserlauf in `scripts/qa_browser_offline_server.py` und `scripts/qa_browser_offline.cjs` bestand für Ladefehler, Pause/Fortsetzung, Modellwechsel, OpenAI-Bestätigung, synthetische Bewertung, bewerteten Excel-Download, Tastaturfokus sowie Reflow bei 100 % (1440, 960, 390 und 320 CSS-Pixel) und 200 % (640 CSS-Pixel). Die exportierte Arbeitsmappe hatte sechs sichtbare Spalten und die synthetische Bewertung «Geeignet». Es traten keine Browserfehler oder horizontalen Seitenüberläufe auf. Debian-Bibliotheken wurden ausschliesslich nach `/tmp/fs-libs` entpackt und Chromium per `LD_LIBRARY_PATH` gestartet; keine Systeminstallation. Keine Register- oder OpenAI-Liveaufrufe.
 - **Zusatzprüfung** – 85 gezielte Plattform-, Migrations-, Datenbank-, Projektstruktur-, Start- und Release-Workflowtests bestanden. Auf dem Linux-Host sind weder Wine noch PowerShell, CMD, WSL oder eine Windows-VM verfügbar. Credential-Manager-Verhalten ist automatisiert mit einem simulierten Windows-Backend geprüft; die Nutzerin hat die praktische Windows-Abnahme separat bestätigt.
-- **Offen** – Die Aufteilung von `main.tsx` in API-, Zustands- und Komponentenmodule bleibt ein separater Architekturpunkt. Keine Live-Registerabfragen oder kostenpflichtigen Aufrufe.
+- **Damals offen** – Die Aufteilung von `main.tsx` wurde im separaten Architekturpaket «Frontend-Struktur» umgesetzt. Keine Live-Registerabfragen oder kostenpflichtigen Aufrufe.
 
 ### Übergabe für die nächste Sitzung · 13.12.2026
 
@@ -20,7 +25,7 @@
 
 - **Erledigt** – Detailnavigation, Profil- und Rechercheauswahl, veraltete Suchergebnisse, Ollama-Modellprüfung, Bindung des KI-Starts an die Vorschau, parallele Auftragsstarts und einheitliche Teilstandskennzeichnung korrigiert. Zusätzliche Datenbankabfragen je Recherche entfernt. React-Code formatiert und ungenutzten Python-Code bereinigt.
 - **Geprüft** – 388 Python-Tests bestanden, eine Warnung zum Starlette-Testclient mit httpx. TypeScript, Vite-Build und Ruff (F, B012, B023) bestanden. Chromium mit temporärer SQLite-Datenbank, synthetischem PDF und simulierten Register- und KI-Diensten erfolgreich für Öffnen, Suche, Excel-Download, Profilanlage, lokale Bewertung, Einstellungen und Rechercheassistent. Linux-Testaufbau unter /tmp/fscheck und /tmp/fs-tools ist temporär.
-- **Hier weiterarbeiten** – Die grosse Datei src/fundspace/web/frontend/src/main.tsx auf sinnvolle Trennung von API-Zugriff, Zustandsverwaltung und Komponenten prüfen.
+- **Inzwischen erledigt** – Die Aufteilung von `main.tsx` ist unter «Frontend-Struktur» dokumentiert.
 - **Erledigt am 14.12.2026** – Praktische Abnahme bestätigt; Streamlit-Rückweg danach entfernt. Die damaligen offenen Browser- und Migrationsprüfungen sind im aktuellen Sitzungsprotokoll dokumentiert.
 
 ### Anwendung

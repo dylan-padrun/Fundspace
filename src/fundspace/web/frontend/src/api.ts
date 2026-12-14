@@ -1,0 +1,67 @@
+export type Research = {
+  id: string;
+  title: string;
+  date: string;
+  status: string;
+  saved: number;
+  partial: boolean;
+  processed: number;
+  limit: number | null;
+  error?: string;
+  counters?: Record<string, number>;
+  missing_purpose?: number;
+  request_state?: { phase: string; until: number; seconds: number } | null;
+};
+export type Profile = { id: string; name: string; version: string; has_text: boolean };
+export type Catalogs = {
+  ready: boolean;
+  catalogs: {
+    towns: Array<{ bfsId: number; name: string; canton: string }>;
+    forms: Array<{ uid: string; name: { de?: string; fr?: string; it?: string } }>;
+    date?: string;
+  };
+};
+export type Result = Record<string, string>;
+export type AssessmentSummary = { total: number; counts: Record<string, number> };
+export type AssessmentPreview = {
+  confirmation: string;
+  candidates: number;
+  to_process: number;
+  not_sent: number;
+  provider: string;
+  model: string;
+};
+export type AssessmentState = {
+  active: boolean;
+  job_id?: string | null;
+  profile_id?: string | null;
+  count?: number;
+  processed?: number;
+  result: any;
+};
+const api = '/api';
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await fetch(api + path, {
+    ...init,
+    headers: {
+      ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
+      ...init?.headers,
+    },
+  });
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.detail || 'Die Anfrage konnte nicht abgeschlossen werden.');
+  }
+  if (response.headers.get('content-type')?.includes('spreadsheet')) {
+    const blob = await response.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download =
+      response.headers.get('content-disposition')?.match(/filename="([^"]+)/)?.[1] || 'Fundspace.xlsx';
+    a.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return undefined as T;
+  }
+  return response.json();
+}
