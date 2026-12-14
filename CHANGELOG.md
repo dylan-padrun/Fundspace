@@ -4,6 +4,13 @@
 
 ## Unveröffentlicht
 
+### Neue Oberfläche · 14.12.2026
+
+- Eine gemeinsame Navigation führt zu allen vier Bereichen. Die Startseite zeigt eine lokal eingebundene Alpenillustration, die Aktion für eine neue Recherche und die gespeicherten Recherchen mit Suchfeld und Statusfilter. Schmale Fenster zeigen die Einträge untereinander.
+- Der Assistent zeigt erreichte Schritte und die aktuelle Auswahl. Angefangene Auswahlen lassen sich im selben Tab fortsetzen oder zurücksetzen. Mit der Tastatur können lange Listen übersprungen werden. Die Detailseite, KI-Bewertungen, Vereinsprofile und Einstellungen verwenden gemeinsame Formularelemente, Symbole und Statusfarben mit Text.
+- Unter Linux bestanden 305 Python-Tests mit einer Starlette-Warnung zum httpx-Testclient, die TypeScript-Prüfung und der Vite-Build. Der erweiterte Chromium-Test bestand mit synthetischen Daten für schmale Einträge, Tastatur, Entwurf, Ladefehler, Pause und Fortsetzung, Modellwechsel, simulierte OpenAI-Bewertung und Excel-Download.
+- Ein zusätzlicher Browserlauf prüfte alle fünf Schritte, die erneute Zählsperre nach Auswahländerung, leere und gefüllte Listen sowie lange Ortsnamen in elf Fenstergrössen von 320 bis 3840 CSS-Pixeln. Die Seitenbreite blieb innerhalb des Fensters. Für 200 % wurden die entsprechenden CSS-Fenstergrössen simuliert. Die praktische Windows-Abnahme mit echtem Browserzoom sowie Live-Register- und Modellprüfungen sind für diese Fassung offen.
+
 ### Frontend-Struktur
 
 - Der React-Einstieg bindet die Anwendung ein. API-Transport und Excel-Download, Anwendungszustand und Ladeeffekte, Navigation, Seitenansichten sowie gemeinsame UI-Komponenten liegen in eigenen Modulen. Der ausgelieferte Vite-Build wurde neu erstellt.

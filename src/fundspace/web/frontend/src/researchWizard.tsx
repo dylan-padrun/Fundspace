@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { request } from './api';
 import { Card, Field } from './components';
 import type { AppState } from './useAppState';
@@ -31,6 +32,14 @@ type Props = Pick<
   | 'townIds'
   | 'townQuery'
 >;
+
+function SkipSelection() {
+  return (
+    <button className="skip" onClick={() => document.getElementById('wizard-actions')?.focus()}>
+      Zum Listenende
+    </button>
+  );
+}
 
 export function renderResearchWizard(state: Props) {
   const {
@@ -110,18 +119,20 @@ export function renderResearchWizard(state: Props) {
   ][step];
   return (
     <div className="layout">
-      <aside className="steps">
+      <nav className="steps" aria-label="Schritte der Recherche">
         {titles.map((x, i) => (
           <button
             key={x}
+            aria-label={`Schritt ${i + 1} · ${x}`}
             disabled={i > step || busy}
             aria-current={step === i ? 'step' : undefined}
             onClick={() => setStep(i)}
           >
-            {i + 1}　{x}
+            <span>{i < step ? <Icon name="check" size={18} /> : i + 1}</span>
+            <b className="step-label">{x}</b>
           </button>
         ))}
-      </aside>
+      </nav>
       <Card title={'Schritt ' + (step + 1) + ' · ' + titles[step]}>
         {step === 0 && (
           <>
@@ -138,6 +149,8 @@ export function renderResearchWizard(state: Props) {
             <p>
               {townIds.length} ausgewählt · {shownTowns.length} von {towns.length} angezeigt
             </p>
+            {!shownTowns.length && <p>Keine Gemeinde gefunden. Ändere den Suchbegriff.</p>}
+            <SkipSelection />
             <div className="selection">
               {shownTowns.map((t) => (
                 <label className="pick" key={t.bfsId}>
@@ -159,26 +172,28 @@ export function renderResearchWizard(state: Props) {
         {step === 1 && (
           <>
             <p>Wähle mindestens eine offizielle Rechtsform. Zu Beginn ist keine ausgewählt.</p>
-            <button
-              type="button"
-              onClick={() => {
-                setFormIds(forms.map((f) => f.uid));
-                setCount(null);
-                setConfirmation('');
-              }}
-            >
-              Alle auswählen
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setFormIds([]);
-                setCount(null);
-                setConfirmation('');
-              }}
-            >
-              Auswahl aufheben
-            </button>
+            <div className="toolbar">
+              <button
+                type="button"
+                onClick={() => {
+                  setFormIds(forms.map((f) => f.uid));
+                  setCount(null);
+                  setConfirmation('');
+                }}
+              >
+                Alle auswählen
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFormIds([]);
+                  setCount(null);
+                  setConfirmation('');
+                }}
+              >
+                Auswahl aufheben
+              </button>
+            </div>
             <label>
               Rechtsformen suchen
               <input
@@ -191,6 +206,8 @@ export function renderResearchWizard(state: Props) {
             <p>
               {formIds.length} ausgewählt · {shownForms.length} von {forms.length} angezeigt
             </p>
+            {!shownForms.length && <p>Keine Rechtsform gefunden. Ändere den Suchbegriff.</p>}
+            <SkipSelection />
             <div className="selection">
               {shownForms.map((f) => (
                 <label className="pick" key={f.uid}>
@@ -300,14 +317,14 @@ export function renderResearchWizard(state: Props) {
               <b>Gemeinden</b> ·{' '}
               {towns
                 .filter((t) => townIds.includes(t.bfsId))
-                .map((t) => t.name)
+                .map((t) => `${t.name} (${t.canton})`)
                 .join(', ')}
             </p>
             <p>
               <b>Rechtsformen</b> ·{' '}
               {forms
                 .filter((f) => formIds.includes(f.uid))
-                .map((f) => f.name.de)
+                .map((f) => f.name.de || Object.values(f.name)[0])
                 .join(', ')}
             </p>
             <p>
@@ -320,18 +337,18 @@ export function renderResearchWizard(state: Props) {
               <b>Abrufabstand</b> · {speed === 'custom' ? customSeconds : speed} Sekunden
             </p>
             <p>
-              Fundspace fragt die ausgewählten Registereinträge bei der bestätigten Quelle ab und speichert
+              Fundspace fragt die ausgewählten Registereinträge bei LINDAS ab und speichert
               Ergebnisse lokal.
             </p>
           </>
         )}
-        <div className="actions">
+        <div className="actions" tabIndex={-1} id="wizard-actions">
           <button disabled={step === 0 || busy} onClick={() => setStep(step - 1)}>
-            Zurück
+            <Icon name="back" size={17} /> Zurück
           </button>
           {step < 4 ? (
             <button className="primary" disabled={!canNext || busy} onClick={() => setStep(step + 1)}>
-              Weiter
+              Weiter <Icon name="arrow" size={17} />
             </button>
           ) : (
             <button

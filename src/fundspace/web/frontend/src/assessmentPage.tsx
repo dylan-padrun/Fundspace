@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { request } from './api';
 import { Card, Grid, PageControls } from './components';
 import { labels } from './useAppState';
@@ -64,49 +65,51 @@ export function renderAssessmentPage(state: Props) {
     assessment.job_id === jobId && assessment.profile_id === profileId ? assessment.result : null;
   return (
     <>
-      <Card title="Bewertung vorbereiten">
-        <label>
-          Recherche
-          <select
-            value={jobId}
-            onChange={(e) => {
-              setJobId(e.target.value);
-              setAssessmentSummary(null);
-            }}
-          >
-            <option value="">Recherche auswählen</option>
-            {jobs.map((j) => (
-              <option key={j.id} value={j.id}>
-                {j.title} · {j.date}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Vereinsprofil
-          <select
-            value={profileId}
-            onChange={(e) => {
-              setProfileId(e.target.value);
-              setAssessmentSummary(null);
-            }}
-          >
-            <option value="">Verein auswählen</option>
-            {profiles.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Bewertungsumfang
-          <select value={filter} onChange={(e) => setFilter(e.target.value)}>
-            {labels.map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
+      <Card title="Bewertung vorbereiten" icon="spark">
+        <div className="assessment-fields">
+          <label>
+            Recherche
+            <select
+              value={jobId}
+              onChange={(e) => {
+                setJobId(e.target.value);
+                setAssessmentSummary(null);
+              }}
+            >
+              <option value="">Recherche auswählen</option>
+              {jobs.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.title} · {j.date}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Vereinsprofil
+            <select
+              value={profileId}
+              onChange={(e) => {
+                setProfileId(e.target.value);
+                setAssessmentSummary(null);
+              }}
+            >
+              <option value="">Verein auswählen</option>
+              {profiles.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Bewertungsumfang
+            <select value={filter} onChange={(e) => setFilter(e.target.value)}>
+              {labels.map((x) => (
+                <option key={x}>{x}</option>
+              ))}
+            </select>
+          </label>
+        </div>
         {assessmentPreview && (
           <p>
             {assessmentPreview.to_process} von {assessmentPreview.candidates} Organisationen für diesen Lauf
@@ -120,9 +123,9 @@ export function renderAssessmentPage(state: Props) {
               : ''}
           </p>
         )}
-        <p>
+        <p className={provider === 'openai' ? 'callout warning' : 'callout'}>
           {provider === 'openai'
-            ? 'OpenAI erhält beim Start den ausgelesenen PDF-Text und Angaben zu den ausgewählten Organisationen. Je nach Einstellungen deines API-Projekts können übermittelte Daten für Modelltraining verwendet werden. Verwende keine PDFs mit sensiblen Daten. Es können API-Kosten entstehen.'
+            ? 'OpenAI erhält beim Start den ausgelesenen PDF-Text sowie Name, Rechtsform, Ort und Zweck der ausgewählten Organisationen. Je nach Einstellungen deines API-Projekts können übermittelte Daten für Modelltraining verwendet werden. Verwende keine PDFs mit sensiblen Daten. Es können API-Kosten entstehen.'
             : 'Ollama verarbeitet die Auswahl lokal.'}
         </p>
         {activeForSelection && (
@@ -167,23 +170,11 @@ export function renderAssessmentPage(state: Props) {
       </Card>
       {jobId && profileId && assessmentSummary && (
         <Card title="Bewertungsübersicht">
-          <div
-            style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(150px,1fr))', gap: 16 }}
-          >
+          <div className="summary-grid">
             {countLabels.map(([label, key]) => (
-              <div
-                key={key}
-                style={{
-                  border: '1px solid #d6deea',
-                  borderRadius: 8,
-                  padding: 16,
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 8,
-                }}
-              >
+              <div key={key} data-result={key}>
+                <strong>{assessmentSummary.counts[key] || 0}</strong>
                 <span>{label}</span>
-                <strong style={{ fontSize: 24 }}>{assessmentSummary.counts[key] || 0}</strong>
               </div>
             ))}
           </div>
@@ -191,24 +182,26 @@ export function renderAssessmentPage(state: Props) {
         </Card>
       )}
       {jobId && profileId && (
-        <Card title="Ergebnisse">
+        <Card icon="list" title="Ergebnisse">
           {!rows.length ? (
             <p>Für diese Auswahl sind keine Organisationen gespeichert.</p>
           ) : (
             <Grid rows={rows} />
           )}
           <PageControls page={resultPage} total={resultMeta.visible} onChange={setResultPage} />
-          <button
-            className="primary"
-            disabled={busy}
-            onClick={() =>
-              void perform('Bewertete Excel heruntergeladen', () =>
-                request('/researches/' + jobId + '/export?profile_id=' + profileId),
-              )
-            }
-          >
-            Bewertete Excel herunterladen
-          </button>
+          <div className="actions">
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() =>
+                void perform('Bewertete Excel heruntergeladen', () =>
+                  request('/researches/' + jobId + '/export?profile_id=' + profileId),
+                )
+              }
+            >
+              <Icon name="download" /> Bewertete Excel herunterladen
+            </button>
+          </div>
         </Card>
       )}
     </>

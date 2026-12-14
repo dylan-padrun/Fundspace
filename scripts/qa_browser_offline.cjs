@@ -35,6 +35,27 @@ async function main() {
   await page.getByRole('button', { name: 'Recherche', exact: true }).click();
   await page.unroute('**/api/settings');
 
+  // A narrow first table column used to break even «Thun» into multiple lines.
+  await page.setViewportSize({ width: 320, height: 540 });
+  const compactRow = await page.getByText('Thun', { exact: true }).evaluate((title) => {
+    const lineHeight = parseFloat(getComputedStyle(title).lineHeight);
+    const open = title.closest('tr').querySelector('button').getBoundingClientRect();
+    return title.offsetHeight <= lineHeight + 1 && open.right <= innerWidth &&
+      document.documentElement.scrollWidth === innerWidth;
+  });
+  await page.getByRole('button', { name: 'Neue Recherche' }).click();
+  await page.getByRole('checkbox').first().check();
+  await page.getByRole('searchbox').focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Enter');
+  const keyboardSkippedList = await page.evaluate(() => document.activeElement?.id === 'wizard-actions');
+  await page.getByRole('button', { name: 'Weiter' }).click();
+  await page.getByRole('button', { name: 'Meine Recherchen' }).click();
+  await page.getByRole('button', { name: 'Entwurf fortsetzen' }).click();
+  await page.getByRole('heading', { name: /Schritt 2 · Rechtsformen/ }).waitFor();
+  await page.getByRole('button', { name: 'Meine Recherchen' }).click();
+  await page.setViewportSize({ width: 1440, height: 1000 });
+
   await page.getByRole('button', { name: 'Öffnen' }).click();
   await page.getByRole('heading', { name: /Thun/ }).waitFor();
   await page.getByRole('button', { name: 'Fortsetzen' }).click();
@@ -45,9 +66,9 @@ async function main() {
   await page.getByText('Die Recherche ist abgeschlossen.').waitFor({ timeout: 10000 });
 
   await page.getByRole('button', { name: 'Einstellungen' }).click();
-  await page.getByLabel('Modell', { exact: true }).waitFor();
+  await page.getByRole('combobox', { name: 'Modell', exact: true }).waitFor();
   await page.getByRole('button', { name: 'Installierte Modelle laden' }).click();
-  await page.getByLabel('Modell', { exact: true }).selectOption('synthetic:two');
+  await page.getByRole('combobox', { name: 'Modell', exact: true }).selectOption('synthetic:two');
   await page.getByRole('button', { name: 'Modell speichern' }).click();
   await page.getByText('Modell gespeichert').waitFor();
 
@@ -78,6 +99,8 @@ async function main() {
 
   await browser.close();
   const result = {
+    compactRow,
+    keyboardSkippedList,
     partialLoadSurvived,
     pauseResume: true,
     modelChange: true,
@@ -89,7 +112,8 @@ async function main() {
     pageErrors: errors,
   };
   console.log(JSON.stringify(result, null, 2));
-  if (!partialLoadSurvived || !keyboardReachedControl || !keyboardReachedAnalysis || errors.length ||
+  if (!compactRow || !keyboardSkippedList || !partialLoadSurvived ||
+      !keyboardReachedControl || !keyboardReachedAnalysis || errors.length ||
       layouts.some((layout) => layout.scrollWidth > layout.clientWidth)) process.exit(1);
 }
 

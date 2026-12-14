@@ -1,5 +1,6 @@
+import { Icon } from './Icon';
 import { request } from './api';
-import { Card, Field, Grid, PageControls } from './components';
+import { Card, Field, Grid, PageControls, Status } from './components';
 import type { AppState } from './useAppState';
 
 type Props = Pick<
@@ -57,9 +58,10 @@ export function renderResearchDetail(state: Props) {
       : 0;
   return (
     <>
-      <Card title={chosenJob.title}>
+      <Card title="Recherchefortschritt" icon="pin">
         <p>
-          <strong>{chosenJob.status}</strong> · {chosenJob.saved} gespeicherte Organisationen
+          <Status value={chosenJob.status} /> · {chosenJob.saved}{' '}
+          {chosenJob.saved === 1 ? 'gespeicherte Organisation' : 'gespeicherte Organisationen'}
         </p>
         {chosenJob.limit && (
           <>
@@ -69,7 +71,7 @@ export function renderResearchDetail(state: Props) {
               aria-label="Verarbeitete Registereinträge"
             />
             <p>
-              {chosenJob.processed} von maximal {chosenJob.limit} Registereinträgen verarbeitet
+              Verarbeitete Registereinträge · {chosenJob.processed} von maximal {chosenJob.limit}
             </p>
           </>
         )}
@@ -142,7 +144,7 @@ export function renderResearchDetail(state: Props) {
               )
             }
           >
-            Registerliste herunterladen
+            <Icon name="download" /> Registerliste herunterladen
           </button>
           <button
             onClick={() => {
@@ -150,7 +152,7 @@ export function renderResearchDetail(state: Props) {
               setProfileId(profileId || profiles[0]?.id || '');
             }}
           >
-            Diese Recherche bewerten
+            <Icon name="spark" /> Diese Recherche bewerten
           </button>
         </div>
         {chosenJob.counters && Object.keys(chosenJob.counters).length > 0 && (
@@ -164,7 +166,7 @@ export function renderResearchDetail(state: Props) {
           </details>
         )}
       </Card>
-      <Card title="Organisationen">
+      <Card title="Organisationen" icon="building">
         <div className="toolbar">
           <input
             aria-label="Organisation suchen"
@@ -186,7 +188,7 @@ export function renderResearchDetail(state: Props) {
             disabled={chosenJob.status === 'Läuft' || chosenJob.status === 'Pause angefordert'}
             onClick={() => setManual(!manual)}
           >
-            Organisation ergänzen
+            <Icon name="plus" /> Organisation ergänzen
           </button>
         </div>
         {manual && (
@@ -213,7 +215,8 @@ export function renderResearchDetail(state: Props) {
           </form>
         )}
         <p>
-          {resultMeta.visible} passende Organisationen. Der Export enthält den vollständigen gespeicherten
+          {resultMeta.visible} {resultMeta.visible === 1 ? 'passende Organisation' : 'passende Organisationen'}.
+          Der Export enthält den vollständigen gespeicherten
           Stand.
         </p>
         {!rows.length ? <p>Keine Organisationen für diese Suche.</p> : <Grid rows={rows} />}

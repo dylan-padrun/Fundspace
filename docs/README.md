@@ -6,7 +6,11 @@ Starte unter Windows `Starten.bat` und öffne [Fundspace im Browser](http://127.
 
 ## Oberfläche und Navigation
 
-Oben: **Recherche** und **KI-Bewertungen**; Profile und Einstellungen sind kompakt daneben erreichbar. Unter Recherche gibt es die Laschen **Meine Recherchen** und **Neue Recherche**. «Meine Recherchen» ist der Einstieg. Unten stehen lokale Konfiguration und Version. «Zefix-Zugang hinterlegt» ist keine aktuelle Verbindungsbestätigung. Im Wizard steht die Schrittnavigation links und die aktuelle Aufgabe rechts. Bereits erreichte Schritte sind anwählbar. Zurückgehen erhält gültige Eingaben; Änderungen machen abhängige Schritte ungültig.
+Du startest auf **Meine Recherchen**. Über die obere Navigation wechselst du zwischen Recherche, KI-Bewertungen, Vereinsprofilen und Einstellungen. Die Fusszeile zeigt die lokale Konfiguration und die Version. «Zefix-Zugang hinterlegt» sagt aus, dass Zugangsdaten gespeichert sind. Den aktuellen Verbindungsstatus prüfst du in den Einstellungen.
+
+Mit **Neue Recherche** öffnest du den Assistenten. Seine fünf Schritte stehen links, in schmalen Fenstern oberhalb der aktuellen Aufgabe. Bereits bearbeitete Schritte erreichst du mit der Maus oder mit Tab und Eingabetaste. Bei langen Auswahllisten erreichst du direkt nach dem Suchfeld mit Tab die Schaltfläche «Zum Listenende».
+
+Über **Meine Recherchen** kommst du zur Übersicht zurück. Hast du bereits Gemeinden ausgewählt, kannst du im selben geöffneten Browserfenster mit **Entwurf fortsetzen** weiterarbeiten. **Auswahl zurücksetzen** öffnet den ersten Schritt mit leerer Auswahl. Erst mit «Download starten» wird die Recherche gespeichert.
 
 ## Neue Recherche
 

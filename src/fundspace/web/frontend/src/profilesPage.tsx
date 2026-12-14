@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { request } from './api';
 import { Card } from './components';
 import type { AppState } from './useAppState';
@@ -18,8 +19,8 @@ export function renderProfilesPage(state: Props) {
     setEditingProfile,
   } = state;
   return (
-    <>
-      <Card title={editingProfile ? 'Vereinsprofil bearbeiten' : 'Vereinsprofile'}>
+    <div className="profiles">
+      <Card icon="people" title={editingProfile ? 'Vereinsprofil bearbeiten' : 'Vereinsprofil anlegen'}>
         <p>
           Ein textlesbares PDF ist Voraussetzung für eine Bewertung. Die Recherche funktioniert ohne Profil.
           Bitte keine sensiblen Daten in die PDF aufnehmen.
@@ -49,16 +50,22 @@ export function renderProfilesPage(state: Props) {
         >
           <label>
             Vereinsname
-            <input type="text" name="name" defaultValue={editingProfile?.name || ''} required />
+            <input
+              type="text"
+              name="name"
+              autoFocus={Boolean(editingProfile)}
+              defaultValue={editingProfile?.name || ''}
+              required
+            />
           </label>
           <label>
             PDF mit auswählbarem Text
             <input type="file" name="file" accept="application/pdf" required />
           </label>
           <div className="actions">
-            <button type="button" disabled={!editingProfile} onClick={() => setEditingProfile(null)}>
-              Abbrechen
-            </button>
+            {editingProfile && (
+              <button type="button" onClick={() => setEditingProfile(null)}>Abbrechen</button>
+            )}
             <button className="primary">
               {editingProfile ? 'Änderungen speichern' : 'Vereinsprofil speichern'}
             </button>
@@ -71,9 +78,11 @@ export function renderProfilesPage(state: Props) {
             Profilversion {p.version.slice(0, 12)} ·{' '}
             {p.has_text ? 'PDF-Text vorhanden' : 'Kein lesbarer Text'}
           </p>
-          <button onClick={() => setEditingProfile(p)}>Profil bearbeiten</button>
+          <button onClick={() => setEditingProfile(p)}>
+            <Icon name="edit" size={16} /> Profil bearbeiten
+          </button>
         </Card>
       ))}
-    </>
+    </div>
   );
 }

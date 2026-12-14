@@ -38,8 +38,8 @@ export function renderSettingsPage(state: Props) {
     settings,
   } = state;
   return (
-    <>
-      <Card title="Zefix-Zugang">
+    <div className="settings">
+      <Card icon="key" title="Zefix-Zugang">
         <p>
           {settings?.zefix_user_saved ? 'Zugang hinterlegt' : 'Noch nicht eingerichtet'} ·{' '}
           {settings?.connection?.date
@@ -49,6 +49,7 @@ export function renderSettingsPage(state: Props) {
         {catalogs?.catalogs?.date && (
           <p>Amtliche Auswahllisten geladen · {dateLabel(catalogs.catalogs.date)}</p>
         )}
+        <p>Fundspace prüft den Zugang bei Zefix. Das Laden der amtlichen Gemeinden und Rechtsformen setzt deine Auswahl im Rechercheentwurf zurück.</p>
         {editZefix || !settings?.zefix_user_saved ? (
           <form
             onSubmit={(e) => {
@@ -70,12 +71,10 @@ export function renderSettingsPage(state: Props) {
             <Field label="Zefix-Benutzername" name="user" required />
             <Field label="Zefix-Passwort" name="password" type="password" required />
             <button className="primary">Verbinden und Auswahllisten laden</button>
-            <button type="button" onClick={() => setEditZefix(false)}>
-              Abbrechen
-            </button>
+            {editZefix && <button type="button" onClick={() => setEditZefix(false)}>Abbrechen</button>}
           </form>
         ) : (
-          <>
+          <div className="toolbar">
             <button
               onClick={() =>
                 void perform('Verbindung geprüft', () => request('/zefix/check', { method: 'POST' }))
@@ -95,10 +94,10 @@ export function renderSettingsPage(state: Props) {
               Amtliche Auswahllisten aktualisieren
             </button>
             <button onClick={() => setEditZefix(true)}>Zugang ändern</button>
-          </>
+          </div>
         )}
       </Card>
-      <Card title="KI-Anbieter">
+      <Card icon="spark" title="KI-Anbieter">
         <label>
           Anbieter
           <select
@@ -139,7 +138,8 @@ export function renderSettingsPage(state: Props) {
             </button>
             <label>
               Modell
-              <select value={model} onChange={(e) => setModel(e.target.value)}>
+              <select disabled={!models.length} value={model} onChange={(e) => setModel(e.target.value)}>
+                {!models.length && <option value={model}>{model || 'Zuerst Modelle laden'}</option>}
                 {models.map((m) => (
                   <option key={m.name}>{m.name}</option>
                 ))}
@@ -206,11 +206,11 @@ export function renderSettingsPage(state: Props) {
           </>
         )}
       </Card>
-      <Card title="Lokale Daten">
+      <Card icon="database" title="Lokale Daten">
         <p>Fundspace speichert Arbeitsstände und Profile lokal auf diesem Gerät.</p>
         <code className="path">{settings?.data_folder}</code>
         <p>Passwörter bleiben im System-Schlüsselbund.</p>
       </Card>
-    </>
+    </div>
   );
 }
