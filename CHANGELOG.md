@@ -4,6 +4,13 @@
 
 ## Unveröffentlicht
 
+### Entwurf J «Mappen» · 19.12.2026
+
+- Dunkle Oberfläche mit oberer Navigation, einmaliger Logoanimation und Systemangaben am Seitenende in allen Bereichen. Die Mappen sind nach Status gruppiert. Die Listenansicht übernimmt Suche und Filter.
+- Der Assistent zeigt Gemeinden und Rechtsformen in einer Spalte mit eigener Auswahlübersicht. Er unterstützt einen begrenzten oder vollständigen Umfang und direkte Korrekturen vor dem Start.
+- Die Rechercheübersicht der lokalen API liefert die gespeicherte Trefferzahl für die Fortschrittsanzeige. Ältere Recherchen ohne Trefferzahl zeigen einen Strich.
+- Offline unter Linux geprüft mit TypeScript, Vite, React-Rendering und simulierten Zähl- und Startaktionen sowie einer isolierten SQLite-Prüfung der Übersicht mit und ohne Trefferzahl. Pytest fehlt in der Linux-Umgebung. Browserprüfung einschliesslich Tastatur, Zoom und Animation sowie Windows-Abnahme stehen aus. Keine Live-Register- oder Modellaufrufe.
+
 ### Recherchegalerie und Liste · 14.12.2026
 
 - **Auswahl für morgen · 15.12.2026** – Die Nutzerin wählt Entwurf **C «Fokus»** aus dem Vergleich in `designvarianten/Fundspace-Vergleich.html`. Das ist eine Entwurfspräferenz, noch keine Freigabe zur Implementierung. Morgen den Entwurf C gemeinsam konkretisieren und offene Punkte vor Änderungen klären. C zeigt links eine Rechercheliste, rechts den ausgewählten Recherchefortschritt und darunter Organisationen mit direktem Export und Bewertungszugang. Vorschauen: `designvarianten/C.png`.

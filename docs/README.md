@@ -6,19 +6,21 @@ Starte unter Windows `Starten.bat` und öffne [Fundspace im Browser](http://127.
 
 ## Oberfläche und Navigation
 
-Du startest auf **Meine Recherchen**. Links wechselst du zwischen Recherche, KI-Bewertungen, Vereinsprofilen und Einstellungen. Darunter stehen die lokale Konfiguration und die Version. In schmalen Fenstern findest du die Navigation oben und die Systemangaben am Seitenende. «Zefix-Zugang hinterlegt» sagt aus, dass Zugangsdaten gespeichert sind. Den aktuellen Verbindungsstatus prüfst du in den Einstellungen.
+Du startest auf **Meine Recherchen**. Oben wechselst du zwischen Recherche, KI-Bewertungen, Vereinsprofilen und Einstellungen. Die lokale Konfiguration und die Version findest du am Seitenende. «Zefix-Zugang hinterlegt» sagt aus, dass Zugangsdaten gespeichert sind. Den aktuellen Verbindungsstatus prüfst du in den Einstellungen.
 
-Mit **Neue Recherche** öffnest du den Assistenten. Seine fünf Schritte stehen über der aktuellen Aufgabe. Bereits bearbeitete Schritte erreichst du mit der Maus oder mit Tab und Eingabetaste. Bei langen Auswahllisten erreichst du direkt nach dem Suchfeld mit Tab die Schaltfläche «Zum Listenende».
+Mit **Neue Recherche** öffnest du den Assistenten. Seine fünf Schritte stehen über der aktuellen Aufgabe. Bereits bearbeitete Schritte erreichst du mit der Maus oder mit Tab und Eingabetaste. Bei langen Auswahllisten erreichst du vor dem ersten Eintrag mit Tab die Schaltfläche «Zum Listenende».
 
-Über **Meine Recherchen** kommst du zur Übersicht zurück. Hast du bereits Gemeinden ausgewählt, kannst du im selben geöffneten Browserfenster mit **Entwurf fortsetzen** weiterarbeiten. **Auswahl zurücksetzen** öffnet den ersten Schritt mit leerer Auswahl. Erst mit «Download starten» wird die Recherche gespeichert.
+Über **Meine Recherchen** kommst du zur Übersicht zurück. Hast du bereits Gemeinden ausgewählt, kannst du im selben geöffneten Browserfenster mit **Entwurf fortsetzen** weiterarbeiten. **Auswahl zurücksetzen** öffnet den ersten Schritt mit leerer Auswahl. Erst mit «Recherche starten» wird die Recherche gespeichert.
 
 ## Neue Recherche
 
 1. Gemeinden aus dem amtlichen Katalog auswählen. Massgebend ist der eingetragene Sitz, nicht jeder tatsächliche Standort.
-2. Rechtsformen suchen und auswählen. **Standardmässig keine Rechtsform ausgewählt.** «Alle auswählen» ist eine ausdrückliche Aktion; mindestens eine Rechtsform ist erforderlich.
+2. Rechtsformen suchen und auswählen. **Standardmässig keine Rechtsform ausgewählt.** Die Schaltfläche für alle Rechtsformen wählt den gesamten Katalog, auch bei aktiver Suche. Mindestens eine Rechtsform ist erforderlich.
 3. Abrufgeschwindigkeit pro Recherche auswählen (Schonend 10 s voreingestellt; Standard 5 s, besonders schonend 30 s, individuell 5–120 s). Trefferzahl bewusst ermitteln. LINDAS zählt passende unterschiedliche Registerkennungen; dies ist weder eine Liste aller Organisationen im Gebiet noch eine Anzahl potenzieller Geldgeber.
-4. Die maximale Zahl zu verarbeitender Einträge angeben. Fundspace schlägt bis zu 100 vor. Für alle Einträge die gesamte Trefferzahl eingeben. Das Limit betrifft verarbeitete Registereinträge, nicht garantierte gespeicherte Organisationen.
-5. Angaben und Abrufgeschwindigkeit prüfen, dann Recherche ausdrücklich starten. Die Geschwindigkeit bleibt im Auftrag gespeichert und gilt auch bei der Fortsetzung. Keine automatischen PublicREST-Detailabfragen; der regionale Import nutzt LINDAS.
+4. Die maximale Zahl zu verarbeitender Einträge angeben. Fundspace schlägt bis zu 100 vor. Für den gesamten Umfang «Alle … Einträge verarbeiten» wählen. Bei genau einem Treffer entfällt diese Wahl. Das Limit betrifft verarbeitete Registereinträge, nicht garantierte gespeicherte Organisationen.
+5. Angaben und Abrufgeschwindigkeit prüfen. Über «Ändern» gelangst du zum jeweiligen Schritt. Änderungen an Gemeinden, Rechtsformen oder Abrufabstand erfordern eine neue Zählung. Mit «Recherche starten» bestätigst du den Abruf. Die Geschwindigkeit bleibt im Auftrag gespeichert und gilt auch bei der Fortsetzung. Keine automatischen PublicREST-Detailabfragen; der regionale Import nutzt LINDAS.
+
+Bei Gemeinden und Rechtsformen bleibt deine Auswahl beim Suchen erhalten. Rechts siehst du bis zu fünf ausgewählte Einträge und kannst die vollständige Auswahl einblenden. In schmalen Fenstern öffnest du sie über die Anzahl unter dem Suchfeld. Mit dem Kreuz entfernst du einen Eintrag. Mit «Auswahl aufheben» leerst du die Auswahl des aktuellen Schritts.
 
 Bei fehlendem Zefix-Zugang bzw. fehlenden Katalogen ist eine einmalige Einrichtung erforderlich. «Verbindung prüfen» und «Amtliche Auswahllisten aktualisieren» sind echte Registeraktionen. Nur bei Bedarf auslösen.
 
@@ -26,11 +28,11 @@ Fundspace sendet jeweils eine Registeranfrage und wartet vor der nächsten den g
 
 ## Meine Recherchen
 
-Mit den Schaltflächen neben dem Statusfilter wechselst du zwischen **Galerie** und **Liste**. Die Suche filtert nach Gemeinde oder Datum. Die Zahl neben «Meine Recherchen» zeigt, wie viele Einträge zur Auswahl passen. Das Muster hilft dir, eine Recherche wiederzuerkennen. Es entsteht lokal aus der Kennung. Den aktuellen Status liest du neben dem farbigen Punkt oder dem laufenden Kreis ab.
+Die **Mappen** sind nach Status gruppiert. Laufende Recherchen stehen oben. Die Zahl hinter jedem Status nennt die Anzahl der passenden Mappen. In der **Liste** siehst du den Status pro Zeile. Suche nach Gemeinde oder Datum und Statusfilter bleiben beim Ansichtswechsel erhalten.
 
-Klicke auf eine Karte oder Zeile, um die Recherche zu öffnen. Mit der Tastatur erreichst du den Pfeil über Tab und öffnest die Recherche mit der Eingabetaste. Wenn du in Windows reduzierte Bewegung einstellst und dein Browser diese Einstellung übernimmt, zeigt Fundspace die Ansichten ohne Animationen.
+Klicke auf eine Mappe oder Zeile, um die Recherche zu öffnen. Mit der Tastatur erreichst du sie über Tab und öffnest sie mit der Eingabetaste. Die drei Ebenen im Logo setzen sich beim Öffnen der Anwendung einmal zusammen. Wenn du in Windows reduzierte Bewegung einstellst und dein Browser diese Einstellung übernimmt, zeigt Fundspace die Ansichten ohne Animationen.
 
-Öffne eine gespeicherte Recherche, um Fortschritt und Status zu prüfen. Während eines Downloads kann pausiert werden; eine bereits laufende HTTP-Anfrage wird gegebenenfalls erst abgeschlossen. Fortsetzung nach Abbruch oder Neustart nur manuell. Die auftragsbezogene Abrufgeschwindigkeit wird angezeigt; ältere Aufträge ohne Auswahl nutzen 10 Sekunden. Ein gestarteter Worker kann weiterlaufen, solange der lokale Fundspace-Server läuft, auch wenn die Browserseite geschlossen wurde; zum Beenden zuerst pausieren und danach das Server-Konsolenfenster schliessen.
+Öffne eine gespeicherte Recherche, um Fortschritt und Status zu prüfen. Die drei Kennzahlen zeigen die ursprüngliche Trefferzahl, die verarbeiteten Registereinträge und die gespeicherten Organisationen. Ein Strich steht für eine fehlende Angabe. Während eines Downloads kann pausiert werden; eine bereits laufende HTTP-Anfrage wird gegebenenfalls erst abgeschlossen. Fortsetzung nach Abbruch oder Neustart nur manuell. Die auftragsbezogene Abrufgeschwindigkeit wird angezeigt; ältere Aufträge ohne Auswahl nutzen 10 Sekunden. Ein gestarteter Worker kann weiterlaufen, solange der lokale Fundspace-Server läuft, auch wenn die Browserseite geschlossen wurde; zum Beenden zuerst pausieren und danach das Server-Konsolenfenster schliessen.
 
 Organisationen manuell ergänzen, wenn sie nicht im Register enthalten sind. Die Herkunft bleibt kenntlich. «Excel herunterladen» exportiert alle gespeicherten Organisationen ohne profilbezogene Bewertungen, unabhängig vom Suchfilter. Fehlende Zwecktexte bleiben leer; Teilbestände werden ausgewiesen.
 

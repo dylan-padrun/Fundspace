@@ -59,22 +59,19 @@ export function renderResearchDetail(state: Props) {
   return (
     <>
       <Card title="Recherchefortschritt" icon="pin">
-        <p>
-          <Status value={chosenJob.status} /> · {chosenJob.saved}{' '}
-          {chosenJob.saved === 1 ? 'gespeicherte Organisation' : 'gespeicherte Organisationen'}
-        </p>
-        {chosenJob.limit && (
-          <>
-            <progress
-              max={chosenJob.limit}
-              value={Math.min(chosenJob.processed, chosenJob.limit)}
-              aria-label="Verarbeitete Registereinträge"
-            />
-            <p>
-              Verarbeitete Registereinträge · {chosenJob.processed} von maximal {chosenJob.limit}
-            </p>
-          </>
+        <div className="progress-heading">
+          <Status value={chosenJob.status} />
+          {chosenJob.limit != null && <span>{chosenJob.processed} von {chosenJob.limit} Einträgen</span>}
+        </div>
+        {chosenJob.limit != null && (
+          <progress max={chosenJob.limit} value={Math.min(chosenJob.processed, chosenJob.limit)}
+            aria-label="Verarbeitete Registereinträge" />
         )}
+        <div className="summary-grid progress-summary">
+          <div><strong>{chosenJob.estimated_total ?? '–'}</strong>Registertreffer</div>
+          <div><strong>{chosenJob.processed ?? '–'}</strong>Einträge verarbeitet</div>
+          <div><strong>{chosenJob.saved}</strong>Organisationen gespeichert</div>
+        </div>
         {chosenJob.partial && (
           <p className="notice">
             Teilstand · Der Bestand ist möglicherweise unvollständig. Du kannst den aktuellen Stand trotzdem
@@ -113,30 +110,9 @@ export function renderResearchDetail(state: Props) {
         {chosenJob.status === 'Downloadlimit erreicht' && (
           <p>Der gewählte Umfang ist verarbeitet. Es können weitere passende Einträge existieren.</p>
         )}
-        <div className="actions">
-          {chosenJob.status === 'Läuft' ? (
-            <button
-              onClick={() =>
-                void perform('Pause angefordert', () =>
-                  request('/researches/' + jobId + '/pause', { method: 'POST' }),
-                )
-              }
-            >
-              Pausieren
-            </button>
-          ) : ['Pausiert', 'Unterbrochen', 'Konfiguriert'].includes(chosenJob.status) ? (
-            <button
-              onClick={() =>
-                void perform('Recherche fortgesetzt', () =>
-                  request('/researches/' + jobId + '/resume', { method: 'POST' }),
-                )
-              }
-            >
-              Fortsetzen
-            </button>
-          ) : null}
+        <div className="actions progress-actions">
           <button
-            className="primary"
+            className="link"
             disabled={busy}
             onClick={() =>
               void perform('Registerliste heruntergeladen', () =>
@@ -144,7 +120,7 @@ export function renderResearchDetail(state: Props) {
               )
             }
           >
-            <Icon name="download" /> Registerliste herunterladen
+            <Icon name="download" /> {chosenJob.partial ? 'Teilstand als Excel herunterladen' : 'Excel herunterladen'}
           </button>
           <button
             onClick={() => {
@@ -154,6 +130,31 @@ export function renderResearchDetail(state: Props) {
           >
             <Icon name="spark" /> Diese Recherche bewerten
           </button>
+          {chosenJob.status === 'Läuft' ? (
+            <button className="primary" disabled={busy}
+              onClick={() =>
+                void perform('Pause angefordert', () =>
+                  request('/researches/' + jobId + '/pause', { method: 'POST' }),
+                )
+              }
+            >
+              Abruf pausieren
+            </button>
+          ) : ['Pausiert', 'Unterbrochen', 'Konfiguriert'].includes(chosenJob.status) ? (
+            <button className="primary" disabled={busy}
+              onClick={() =>
+                void perform('Recherche fortgesetzt', () =>
+                  request('/researches/' + jobId + '/resume', { method: 'POST' }),
+                )
+              }
+            >
+              Fortsetzen
+            </button>
+          ) : (
+            <button className="primary" onClick={() => document.getElementById('results')?.focus()}>
+              Zur Ergebnisliste
+            </button>
+          )}
         </div>
         {chosenJob.counters && Object.keys(chosenJob.counters).length > 0 && (
           <details>
@@ -169,6 +170,7 @@ export function renderResearchDetail(state: Props) {
       <Card title="Organisationen" icon="building">
         <div className="toolbar">
           <input
+            id="results"
             aria-label="Organisation suchen"
             placeholder="Organisation suchen"
             value={query}

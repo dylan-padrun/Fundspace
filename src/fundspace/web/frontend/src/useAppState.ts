@@ -35,6 +35,7 @@ export function useAppState() {
     [formIds, setFormIds] = useState<string[]>([]),
     [count, setCount] = useState<number | null>(null),
     [confirmation, setConfirmation] = useState(''),
+    [allEntries, setAllEntries] = useState(false),
     [limit, setLimit] = useState('100'),
     [speed, setSpeed] = useState('10'),
     [customSeconds, setCustomSeconds] = useState('15');
@@ -175,8 +176,6 @@ export function useAppState() {
     setPage(target);
     setNotice('');
   };
-  const setSelected = <T extends number | string>(list: T[], value: T, enabled: boolean) =>
-    enabled ? Array.from(new Set([...list, value])) : list.filter((x) => x !== value);
   function openResearch(id: string) {
     setJobId(id);
     setResearchTab('Meine Recherchen');
@@ -254,7 +253,8 @@ export function useAppState() {
     setResearchQuery,
     setResearchView,
     setResultPage,
-    setSelected,
+    allEntries,
+    setAllEntries,
     setSpeed,
     setStatusFilter,
     setStep,

@@ -1,3 +1,4 @@
+import { CatalogPicker } from './CatalogPicker';
 import { Icon } from './Icon';
 import { request } from './api';
 import { Card, Field } from './components';
@@ -6,6 +7,7 @@ import type { AppState } from './useAppState';
 type Props = Pick<
   AppState,
   | 'busy'
+  | 'notice'
   | 'catalogs'
   | 'confirmation'
   | 'count'
@@ -22,7 +24,9 @@ type Props = Pick<
   | 'setFormIds'
   | 'setFormQuery'
   | 'setLimit'
-  | 'setSelected'
+  | 'allEntries'
+  | 'setAllEntries'
+  | 'navigate'
   | 'setSpeed'
   | 'setStep'
   | 'setTownIds'
@@ -32,14 +36,6 @@ type Props = Pick<
   | 'townIds'
   | 'townQuery'
 >;
-
-function SkipSelection() {
-  return (
-    <button className="skip" onClick={() => document.getElementById('wizard-actions')?.focus()}>
-      Zum Listenende
-    </button>
-  );
-}
 
 export function renderResearchWizard(state: Props) {
   const {
@@ -60,7 +56,9 @@ export function renderResearchWizard(state: Props) {
     setFormIds,
     setFormQuery,
     setLimit,
-    setSelected,
+    allEntries,
+    setAllEntries,
+    navigate,
     setSpeed,
     setStep,
     setTownIds,
@@ -79,14 +77,6 @@ export function renderResearchWizard(state: Props) {
 
   const towns = catalogs?.catalogs.towns || [],
     forms = catalogs?.catalogs.forms || [];
-  const shownTowns = towns.filter((t) =>
-    `${t.name} ${t.canton}`.toLocaleLowerCase().includes(townQuery.trim().toLocaleLowerCase()),
-  );
-  const shownForms = forms.filter((f) =>
-    (f.name.de || Object.values(f.name)[0] || '')
-      .toLocaleLowerCase()
-      .includes(formQuery.trim().toLocaleLowerCase()),
-  );
   if (!catalogs?.ready)
     return (
       <Card title="Amtliche Auswahllisten laden">
@@ -110,13 +100,45 @@ export function renderResearchWizard(state: Props) {
       </Card>
     );
   const titles = ['Gemeinden', 'Rechtsformen', 'Trefferzahl', 'Umfang', 'Bestätigung'];
-  const canNext = [
-    townIds.length > 0,
-    formIds.length > 0,
-    count !== null && count > 0,
-    Number.isInteger(Number(limit)) && Number(limit) >= 1 && Number(limit) <= Number(count),
-    true,
-  ][step];
+  const questions = [
+    'Wo sollen die Organisationen ihren Sitz haben?',
+    'Welche Rechtsformen kommen infrage?',
+    'Wie viele Registereinträge passen?',
+    'Wie viele Einträge möchtest du verarbeiten?',
+    'Stimmen deine Angaben?',
+  ];
+  const actions = ['Zu den Rechtsformen', 'Zur Trefferzahl', 'Zum Umfang', 'Angaben prüfen'];
+  const chosenIds = new Set(townIds);
+  const selectedTowns = towns.filter((town) => chosenIds.has(town.bfsId));
+  const selectedForms = forms.filter((form) => formIds.includes(form.uid));
+  const formName = (form: typeof forms[number]) => form.name.de || Object.values(form.name)[0] || form.uid;
+  const townNames = selectedTowns.map((town) => `${town.name} (${town.canton})`).join(', ');
+  const formNames = selectedForms.map(formName).join(', ');
+  const amount = allEntries ? count : Number(limit);
+  const validAmount = count !== null && amount !== null && Number.isInteger(amount) && amount >= 1 && amount <= count;
+  const validCount = !!confirmation && count !== null && count > 0 && validSpeed;
+  const complete = selectedTowns.length > 0 && selectedForms.length > 0 &&
+    selectedTowns.length === townIds.length && selectedForms.length === formIds.length;
+  const canNext = [selectedTowns.length > 0, complete, validCount, validAmount, validAmount && validCount && complete][step];
+
+  function invalidate() {
+    setCount(null);
+    setConfirmation('');
+  }
+  function countEntries() {
+    invalidate();
+    void perform('Trefferzahl ermittelt', async () => {
+      const data = await request<{ count: number; confirmation: string }>('/research-count', {
+        method: 'POST',
+        body: JSON.stringify({ towns: selectedTowns, forms: selectedForms, request_config: cfg }),
+      });
+      setCount(data.count);
+      setConfirmation(data.count > 0 ? data.confirmation : '');
+      setLimit(String(Math.min(100, data.count)));
+      setAllEntries(data.count === 1);
+      return data;
+    });
+  }
   return (
     <div className="layout">
       <nav className="steps" aria-label="Schritte der Recherche">
@@ -133,105 +155,33 @@ export function renderResearchWizard(state: Props) {
           </button>
         ))}
       </nav>
-      <Card title={'Schritt ' + (step + 1) + ' · ' + titles[step]}>
+      <section className="question">
+        <h1>{questions[step]}</h1>
         {step === 0 && (
           <>
-            <p>Wähle eine oder mehrere Gemeinden aus dem amtlichen Katalog.</p>
-            <label>
-              Gemeinden suchen
-              <input
-                type="search"
-                value={townQuery}
-                onChange={(e) => setTownQuery(e.target.value)}
-                placeholder="Gemeinde oder Kanton"
-              />
-            </label>
-            <p>
-              {townIds.length} ausgewählt · {shownTowns.length} von {towns.length} angezeigt
-            </p>
-            {!shownTowns.length && <p>Keine Gemeinde gefunden. Ändere den Suchbegriff.</p>}
-            <SkipSelection />
-            <div className="selection">
-              {shownTowns.map((t) => (
-                <label className="pick" key={t.bfsId}>
-                  <input
-                    type="checkbox"
-                    checked={townIds.includes(t.bfsId)}
-                    onChange={(e) => {
-                      setTownIds(setSelected(townIds, t.bfsId, e.target.checked));
-                      setCount(null);
-                      setConfirmation('');
-                    }}
-                  />
-                  {t.name} ({t.canton})
-                </label>
-              ))}
-            </div>
+            <p>Wähle eine oder mehrere Gemeinden. Der Sitz allein sagt nichts über das Fördergebiet aus.</p>
+            <CatalogPicker options={towns.map((town) => ({ ...town, id: town.bfsId }))}
+              selected={townIds} query={townQuery} search={setTownQuery}
+              change={(ids) => { setTownIds(ids); invalidate(); }} />
           </>
         )}
         {step === 1 && (
           <>
-            <p>Wähle mindestens eine offizielle Rechtsform. Zu Beginn ist keine ausgewählt.</p>
-            <div className="toolbar">
-              <button
-                type="button"
-                onClick={() => {
-                  setFormIds(forms.map((f) => f.uid));
-                  setCount(null);
-                  setConfirmation('');
-                }}
-              >
-                Alle auswählen
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setFormIds([]);
-                  setCount(null);
-                  setConfirmation('');
-                }}
-              >
-                Auswahl aufheben
-              </button>
-            </div>
-            <label>
-              Rechtsformen suchen
-              <input
-                type="search"
-                value={formQuery}
-                onChange={(e) => setFormQuery(e.target.value)}
-                placeholder="Name der Rechtsform"
-              />
-            </label>
-            <p>
-              {formIds.length} ausgewählt · {shownForms.length} von {forms.length} angezeigt
-            </p>
-            {!shownForms.length && <p>Keine Rechtsform gefunden. Ändere den Suchbegriff.</p>}
-            <SkipSelection />
-            <div className="selection">
-              {shownForms.map((f) => (
-                <label className="pick" key={f.uid}>
-                  <input
-                    type="checkbox"
-                    checked={formIds.includes(f.uid)}
-                    onChange={(e) => {
-                      setFormIds(setSelected(formIds, f.uid, e.target.checked));
-                      setCount(null);
-                      setConfirmation('');
-                    }}
-                  />
-                  {f.name.de || Object.values(f.name)[0]}
-                </label>
-              ))}
-            </div>
+            <p>Wähle mindestens eine amtliche Rechtsform für {selectedTowns.length > 5
+              ? `die ${selectedTowns.length} gewählten Gemeinden` : townNames}.</p>
+            <CatalogPicker forms options={forms.map((form) => ({ id: form.uid, name: formName(form) }))}
+              selected={formIds} query={formQuery} search={setFormQuery}
+              change={(ids) => { setFormIds(ids); invalidate(); }} />
           </>
         )}
         {step === 2 && (
           <>
-            <p>
-              Die manuelle Zählung fragt LINDAS nach passenden aktiven Registereinträgen. Eine Trefferzahl
-              beschreibt die Registerquelle und bestätigt keine vollständige Abdeckung.
-            </p>
+            <p>LINDAS zählt auf Anfrage die aktiven Einträge für deine Auswahl. Die Registerquelle kann Lücken enthalten.</p>
+            <div className="selection-summary">
+              <div><b>Gemeinden</b>{townNames}</div>
+              <div><b>Rechtsformen</b>{formNames}</div>
+              <button className="link" disabled={busy} onClick={() => setStep(0)}>Auswahl ändern</button>
+            </div>
             <div className="field">
               <label htmlFor="speed">Abrufabstand</label>
               <select
@@ -240,8 +190,7 @@ export function renderResearchWizard(state: Props) {
                 value={speed}
                 onChange={(e) => {
                   setSpeed(e.target.value);
-                  setCount(null);
-                  setConfirmation('');
+                  invalidate();
                 }}
               >
                 <option value="5">Standard · 5 Sekunden</option>
@@ -260,95 +209,81 @@ export function renderResearchWizard(state: Props) {
                     value={customSeconds}
                     onChange={(e) => {
                       setCustomSeconds(e.target.value);
-                      setCount(null);
-                      setConfirmation('');
+                      invalidate();
                     }}
                   />
                 </label>
               )}
             </div>
-            <button
-              className="primary"
-              disabled={busy || !validSpeed || !townIds.length || !formIds.length}
-              onClick={() =>
-                void perform('Trefferzahl ermittelt', async () => {
-                  setCount(null);
-                  setConfirmation('');
-                  const townData = towns.filter((t) => townIds.includes(t.bfsId)),
-                    formData = forms.filter((f) => formIds.includes(f.uid));
-                  const data = await request<any>('/research-count', {
-                    method: 'POST',
-                    body: JSON.stringify({ towns: townData, forms: formData, request_config: cfg }),
-                  });
-                  setCount(data.count);
-                  setConfirmation(data.confirmation);
-                  setLimit(String(Math.min(100, data.count)));
-                  return data;
-                })
-              }
-            >
-              Trefferzahl ermitteln
-            </button>
-            {count !== null && <p className="notice">{count} passende Registereinträge</p>}
+            <div className="count-result" role="status">
+              {count === null && !state.notice && (busy ? 'Zählung läuft …' : 'Beim Zählen sendet Fundspace die Gemeinden und Rechtsformen an LINDAS. Der Import beginnt erst nach deiner Bestätigung.')}
+              {count === null && state.notice && 'Zählung ausstehend. Prüfe die Meldung oben und versuche es erneut.'}
+              {count === 0 && 'Keine passenden Registereinträge. Ändere die Auswahl und zähle erneut.'}
+              {count !== null && count > 0 && (
+                <>
+                  <strong>{count} passende Registereinträge</strong>
+                  <button className="link" disabled={busy} onClick={countEntries}>Neu zählen</button>
+                </>
+              )}
+            </div>
           </>
         )}
         {step === 3 && (
           <>
-            <p>{count} passende Registereinträge</p>
-            <label>
-              Maximal zu verarbeitende Registereinträge
-              <input
-                type="number"
-                min="1"
-                max={count || 1}
-                value={limit}
-                onChange={(e) => setLimit(e.target.value)}
-              />
-            </label>
-            <p>
-              Das Limit gilt für verarbeitete Registereinträge. Die Zahl gespeicherter Organisationen kann
-              abweichen.
-            </p>
+            <p>{count === 1 ? 'Der einzige passende Registereintrag wird verarbeitet.' :
+              `LINDAS hat ${count} passende Registereinträge gezählt.`}</p>
+            {count !== 1 && (
+              <>
+                <div className="scope">
+                  <label><input type="radio" name="scope" checked={!allEntries}
+                    onChange={() => setAllEntries(false)} />Anzahl begrenzen</label>
+                  <label>Maximal zu verarbeitende Registereinträge
+                    <input type="number" min="1" max={count ?? 1} value={limit} disabled={allEntries}
+                      onChange={(e) => setLimit(e.target.value)} />
+                  </label>
+                  {!validAmount && <p role="alert">Wähle eine ganze Zahl zwischen 1 und {count}.</p>}
+                </div>
+                <label className="scope"><input type="radio" name="scope" checked={allEntries}
+                  onChange={() => setAllEntries(true)} />Alle {count} Einträge verarbeiten</label>
+              </>
+            )}
+            <p>Mehrere Einträge können zur selben Organisation gehören. Deine Liste kann deshalb kürzer sein.</p>
           </>
         )}
         {step === 4 && (
           <>
-            <p>
-              <b>Gemeinden</b> ·{' '}
-              {towns
-                .filter((t) => townIds.includes(t.bfsId))
-                .map((t) => `${t.name} (${t.canton})`)
-                .join(', ')}
-            </p>
-            <p>
-              <b>Rechtsformen</b> ·{' '}
-              {forms
-                .filter((f) => formIds.includes(f.uid))
-                .map((f) => f.name.de || Object.values(f.name)[0])
-                .join(', ')}
-            </p>
-            <p>
-              <b>Trefferzahl</b> · {count}
-            </p>
-            <p>
-              <b>Umfang</b> · höchstens {limit} Registereinträge
-            </p>
-            <p>
-              <b>Abrufabstand</b> · {speed === 'custom' ? customSeconds : speed} Sekunden
-            </p>
-            <p>
-              Fundspace fragt die ausgewählten Registereinträge bei LINDAS ab und speichert
-              Ergebnisse lokal.
-            </p>
+            <p>Prüfe die Gemeinden und den Umfang. Erst mit «Recherche starten» beginnt der Abruf.</p>
+            <dl className="confirmation">
+              {([
+                ['Gemeinden', townNames, 0],
+                ['Rechtsformen', formNames, 1],
+                ['Registertreffer', count, 2],
+                ['Umfang', amount === 1 ? 'Ein Eintrag' : `Höchstens ${amount} Einträge`, 3],
+                ['Abrufabstand', `${speed === 'custom' ? customSeconds : speed} Sekunden`, 2],
+              ] as const).map(([label, value, target]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                  <dd><button className="link" disabled={busy} aria-label={label + ' ändern'}
+                    onClick={() => setStep(target)}>Ändern</button></dd>
+                </div>
+              ))}
+            </dl>
+            <p>Fundspace fragt die ausgewählten Registereinträge bei LINDAS ab und speichert die Ergebnisse lokal.
+              Du kannst den Abruf pausieren. Die Registerquelle kann Lücken enthalten.</p>
           </>
         )}
         <div className="actions" tabIndex={-1} id="wizard-actions">
-          <button disabled={step === 0 || busy} onClick={() => setStep(step - 1)}>
-            <Icon name="back" size={17} /> Zurück
+          <button className="link" disabled={busy} onClick={() => step ? setStep(step - 1) : navigate('Meine Recherchen')}>
+            <Icon name="back" size={17} /> {step ? 'Zurück' : 'Zur Übersicht'}
           </button>
-          {step < 4 ? (
+          {step === 2 && !validCount ? (
+            <button className="primary" disabled={busy || !validSpeed || !complete} onClick={countEntries}>
+              {count === 0 ? 'Neu zählen' : 'Trefferzahl ermitteln'}
+            </button>
+          ) : step < 4 ? (
             <button className="primary" disabled={!canNext || busy} onClick={() => setStep(step + 1)}>
-              Weiter <Icon name="arrow" size={17} />
+              {actions[step]} <Icon name="arrow" size={17} />
             </button>
           ) : (
             <button
@@ -359,10 +294,10 @@ export function renderResearchWizard(state: Props) {
                   const result = await request<any>('/researches', {
                     method: 'POST',
                     body: JSON.stringify({
-                      towns: towns.filter((t) => townIds.includes(t.bfsId)),
-                      forms: forms.filter((f) => formIds.includes(f.uid)),
+                      towns: selectedTowns,
+                      forms: selectedForms,
                       count,
-                      limit: Number(limit),
+                      limit: amount,
                       confirmation,
                       request_config: cfg,
                     }),
@@ -373,11 +308,11 @@ export function renderResearchWizard(state: Props) {
                 })
               }
             >
-              Download starten
+              Recherche starten
             </button>
           )}
         </div>
-      </Card>
+      </section>
     </div>
   );
 }

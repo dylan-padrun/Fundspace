@@ -1,9 +1,8 @@
 import { useLayoutEffect } from 'react';
 import { useAppState, type AppState } from './useAppState';
 import { Icon } from './Icon';
-import { ResearchMark } from './ResearchMark';
 import { renderResearchWizard } from './researchWizard';
-import { renderResearchOverview } from './researchOverview';
+import { renderResearchOverview, StartActions } from './researchOverview';
 import { renderResearchDetail } from './researchDetail';
 import { renderAssessmentPage } from './assessmentPage';
 import { renderProfilesPage } from './profilesPage';
@@ -16,12 +15,20 @@ const sections = [
   ['Einstellungen', 'settings'],
 ] as const;
 
-function Navigation({ page, navigate }: Pick<AppState, 'page' | 'navigate'>) {
+function Navigation({ state }: { state: AppState }) {
+  const { page, navigate } = state;
   const section = page === 'Meine Recherchen' || page === 'Neue Recherche' ? 'Recherche' : page;
   return (
-    <header className="sidebar">
+    <header className="topbar">
       <div className="brand">
-        <span className="symbol" aria-hidden="true" />
+        <svg aria-hidden="true" viewBox="0 0 92 100" width="52" height="56">
+          {['#3061c6', '#5499ff', '#a2d6ff'].map((color, index) => (
+            <g key={color} transform={`translate(0 ${index * 21 - 7})`}>
+              <path fill={color} stroke="var(--canvas)" strokeWidth="5"
+                d="M8 33L41 17Q46 14 51 17L84 33Q89 36 84 39L51 55Q46 58 41 55L8 39Q3 36 8 33Z" />
+            </g>
+          ))}
+        </svg>
         fundspace<span>.</span>
       </div>
       <nav aria-label="Hauptnavigation">
@@ -36,6 +43,12 @@ function Navigation({ page, navigate }: Pick<AppState, 'page' | 'navigate'>) {
           </button>
         ))}
       </nav>
+      {page === 'Meine Recherchen' && state.jobs.length > 0 && <StartActions {...state} />}
+      {(page === 'Neue Recherche' || page === 'Recherche') && (
+        <button className="link" onClick={() => navigate('Meine Recherchen')}>
+          <Icon name="back" size={17} /> Meine Recherchen
+        </button>
+      )}
     </header>
   );
 }
@@ -72,7 +85,7 @@ function PageBody({ state }: { state: AppState }) {
 
 export function App() {
   const state = useAppState();
-  const { navigate, notice, page, provider, settings, chosenJob, step } = state;
+  const { notice, page, provider, settings, chosenJob, step } = state;
   const wizard = page === 'Neue Recherche';
   const detail = page === 'Recherche';
 
@@ -85,29 +98,15 @@ export function App() {
 
   return (
     <>
-      <div className="rail">
-        <Navigation page={page} navigate={navigate} />
-        <SystemStatus settings={settings} provider={provider} />
-      </div>
-      <main>
+      <Navigation state={state} />
+      <main className={wizard ? 'wizard' : undefined}>
         <div className="notice" role="status">{notice}</div>
-        {(wizard || detail) && (
-          <button className="link back" onClick={() => navigate('Meine Recherchen')}>
-            <Icon name="back" size={17} /> Meine Recherchen
-          </button>
-        )}
-        {page !== 'Meine Recherchen' && (
-          <h1>
-            {detail && chosenJob ? (
-              <>
-                <ResearchMark id={chosenJob.id} />
-                {chosenJob.title}
-              </>
-            ) : page}
-          </h1>
+        {page !== 'Meine Recherchen' && (!wizard || !state.catalogs?.ready) && (
+          <h1>{detail && chosenJob ? chosenJob.title : page}</h1>
         )}
         <PageBody state={state} />
       </main>
+      <SystemStatus settings={settings} provider={provider} />
     </>
   );
 }

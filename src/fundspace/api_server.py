@@ -184,6 +184,7 @@ def _summaries():
             rows.append({"id": path.name, "title": title, "date": date, "status": status,
                          "saved": count, "partial": core.is_partial(state, params),
                          "processed": state.get("processed", 0), "limit": params.get("limit"),
+                         "estimated_total": params.get("estimated_total"),
                          "counters": state.get("counters", {}),
                          "error": importer.safe_error(state.get("error")) if state.get("error") else (_WORKER.get("error") if path.name == _WORKER.get("job") else None),
                          "request_state": request_control.snapshot() if path.name == active else None})

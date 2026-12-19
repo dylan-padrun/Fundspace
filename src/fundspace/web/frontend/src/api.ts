@@ -6,6 +6,7 @@ export type Research = {
   saved: number;
   partial: boolean;
   processed: number;
+  estimated_total?: number | null;
   limit: number | null;
   error?: string;
   counters?: Record<string, number>;
