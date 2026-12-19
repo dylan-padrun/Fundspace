@@ -38,11 +38,11 @@ Lange Gemeindeauswahlen erscheinen verkürzt, bei mehreren Kantonen beispielswei
 
 ### Geöffnete Recherche
 
-Die Ergebnisliste zeigt Organisation, Rechtsform / Typ, Ort und Zweck / Tätigkeit. Mit **Mehr anzeigen** liest du einen langen Zweck vollständig. Das Suchfeld filtert nach Organisationsnamen. **Excel herunterladen** enthält alle gespeicherten Organisationen mit dem vollständigen Zweck und den sechs Exportspalten, unabhängig von der Suche. Für die profilbezogene Bewertung wechselst du mit **KI-Bewertung** zur Auswahl von Profil, Umfang und Modell.
+Die Ergebnisliste zeigt Organisation, Rechtsform / Typ, Ort und Zweck / Tätigkeit. Mit **Mehr anzeigen** liest du einen langen Zweck vollständig. Das Suchfeld filtert nach Organisationsnamen. **Recherche als Excel exportieren** steht neben der Suche und enthält alle gespeicherten Organisationen mit dem vollständigen Zweck und den sechs Exportspalten, unabhängig von der Suche. Für die profilbezogene Bewertung wechselst du mit **KI-Bewertung** zur Auswahl von Profil, Umfang und Modell.
 
 - **Läuft** zeigt den Fortschritt und die Wartezeit an. **Abruf pausieren** kann eine bereits laufende Anfrage noch abschliessen lassen. Das Schliessen des Browserfensters allein beendet den Abruf nicht.
 - **Pausiert** oder **Unterbrochen** kannst du mit **Abruf fortsetzen** manuell weiterführen. Beachte angezeigte Fehler und Wartezeiten. Auch nach einem Neustart ist eine manuelle Fortsetzung erforderlich.
-- **Erledigt** bedeutet, dass der Abruf regulär beendet wurde. Bei erreichtem Umfang können weitere Registertreffer vorhanden sein. **Teilstand als Excel** exportiert den aktuell gespeicherten, möglicherweise unvollständigen Bestand.
+- **Erledigt** bedeutet, dass der Abruf regulär beendet wurde. Bei erreichtem Umfang können weitere Registertreffer vorhanden sein. Fundspace zeigt die Grenze als Hinweis an und kennzeichnet den Datenstand im Excel-Export.
 
 Öffne **Suchkriterien und Abrufdetails**, um alle gewählten Gemeinden und Rechtsformen, die ursprüngliche Trefferzahl, den gewählten Umfang, die verarbeiteten Einträge und die gespeicherten Organisationen zu sehen. Bei mehreren Gemeinden kannst du darin gezielt nach einem Namen oder Kanton suchen. Ältere Aufträge ohne eigene Einstellung verwenden 10 Sekunden Abrufabstand.
 

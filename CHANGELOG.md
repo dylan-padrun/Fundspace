@@ -4,6 +4,11 @@
 
 ## Unveröffentlicht
 
+### Aktionen in der Recherche · 19.12.2026
+
+- «Recherche als Excel exportieren» steht bei der Organisationssuche. Die Abrufsteuerung und KI-Bewertung bleiben oben, seltenere Aktionen unter «Weitere Aktionen».
+- «Teilstand» wird in der Rechercheübersicht und Detailansicht nicht mehr als Statuswort gezeigt. Konkrete Hinweise zum Abrufumfang und die Kennzeichnung im Excel-Export bleiben erhalten.
+
 ### Logoanimation · 19.12.2026
 
 - Die drei Logoebenen erscheinen im Abstand von ungefähr einer Sekunde und verschwinden danach einzeln in derselben Reihenfolge. Der Ablauf wiederholt sich. Die Einstellung für reduzierte Bewegung zeigt das Logo statisch.

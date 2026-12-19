@@ -80,13 +80,15 @@ test('Only research results collapse purposes and omit the two assessment fields
 test('Status-specific controls keep a single Excel action', () => {
   for (const [status, action, progress] of [
     ['Pausiert', 'Abruf fortsetzen', true], ['Unterbrochen', 'Abruf fortsetzen', false],
-    ['Läuft', 'Abruf pausieren', true], ['Abgeschlossen', 'Excel herunterladen', false],
+    ['Läuft', 'Abruf pausieren', true], ['Abgeschlossen', 'KI-Bewertung', false],
     ['Pause angefordert', 'Pause angefordert', true],
   ]) {
     const output = detail({ ...sample, status, partial: status !== 'Abgeschlossen' });
     assert.ok(output.includes(action));
     assert.equal(output.includes('<progress'), progress);
-    assert.equal(output.match(/Excel herunterladen|Teilstand als Excel/g).length, 1);
+    assert.equal(output.match(/Recherche als Excel exportieren/g).length, 1);
+    assert.match(output, /class="results-tools"/);
+    assert.doesNotMatch(output, />Teilstand</);
   }
   assert.match(detail({ ...sample, archived: true }), /Wiederherstellen/);
 });

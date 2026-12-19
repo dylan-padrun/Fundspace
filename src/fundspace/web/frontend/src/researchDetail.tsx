@@ -143,10 +143,9 @@ export function ResearchDetail(state: Props) {
       {(running || paused) && <ResearchProgress job={job} />}
       {job.partial && (
         <p className="partial">
-          <strong>Teilstand</strong>
           {job.status === 'Downloadlimit erreicht'
-            ? ' · Gewählter Umfang verarbeitet. Weitere passende Einträge können vorhanden sein.'
-            : ' · Der gespeicherte Bestand kann unvollständig sein.'}
+            ? 'Gewählter Umfang verarbeitet. Weitere passende Einträge können vorhanden sein.'
+            : 'Der gespeicherte Bestand kann unvollständig sein.'}
         </p>
       )}
       {job.error && <p className="notice warning" role="alert">{job.error}</p>}
@@ -165,10 +164,6 @@ export function ResearchDetail(state: Props) {
             Abruf fortsetzen
           </button>
         )}
-        <button className={finished && !job.archived ? 'primary' : undefined} disabled={busy}
-          onClick={() => void perform('Registerliste heruntergeladen', () => request('/researches/' + jobId + '/export'))}>
-          <Icon name="download" /> {job.partial ? 'Teilstand als Excel' : 'Excel herunterladen'}
-        </button>
         {finished && !job.archived && assessment}
         <button className="link" aria-expanded={more} onClick={() => setMore(!more)}>
           Weitere Aktionen <Icon name="down" size={16} />
@@ -189,11 +184,17 @@ export function ResearchDetail(state: Props) {
       {job.status !== 'Manuelle Liste' && <ResearchCriteria job={job} />}
       <div className="results-heading">
         <h2>{job.saved.toLocaleString('de-CH')} {job.saved === 1 ? 'Organisation' : 'Organisationen'}</h2>
-        <form role="search" onSubmit={(event) => { event.preventDefault(); refresh(); }}>
-          <input type="search" aria-label="Organisation suchen" placeholder="Organisation suchen"
-            value={query} onChange={(event) => { setQuery(event.target.value); setResultPage(0); }} />
-          <button aria-label="Suchen"><Icon name="research" /></button>
-        </form>
+        <div className="results-tools">
+          <form role="search" onSubmit={(event) => { event.preventDefault(); refresh(); }}>
+            <input type="search" aria-label="Organisation suchen" placeholder="Organisation suchen"
+              value={query} onChange={(event) => { setQuery(event.target.value); setResultPage(0); }} />
+            <button aria-label="Suchen"><Icon name="research" /></button>
+          </form>
+          <button className="primary" disabled={busy}
+            onClick={() => void perform('Recherche als Excel exportiert', () => request('/researches/' + jobId + '/export'))}>
+            <Icon name="download" /> Recherche als Excel exportieren
+          </button>
+        </div>
       </div>
       {query && <p role="status">{resultMeta.visible} Treffer · Excel enthält den gesamten gespeicherten Stand.</p>}
       {job.missing_purpose ? <p>{job.missing_purpose} Organisationen ohne Zweckangabe.</p> : null}

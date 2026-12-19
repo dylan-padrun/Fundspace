@@ -223,7 +223,6 @@ footer small { margin-left: auto; font-size: inherit; }
 .research-meta { margin: 5px 0 14px; color: var(--soft); }
 .research-progress { max-width: 780px; margin-bottom: 12px; }
 .research-progress p, .resume-info, .partial { font-size: 14px; margin-bottom: 12px; }
-.partial strong { color: #ffcf88; }
 .research-actions { margin: 12px 0; gap: 10px 14px; }
 .research-actions button[aria-expanded=true] svg { transform: rotate(180deg); }
 .secondary-actions { padding: 12px; border-radius: 14px; background: var(--panel); }
@@ -257,7 +256,8 @@ footer small { margin-left: auto; font-size: inherit; }
 }
 .criteria > p { max-width: none; color: var(--soft); font-size: 14px; }
 .results-heading { margin: 20px 0 12px; justify-content: space-between; }
-.results-heading form { display: flex; gap: 8px; flex: 0 1 390px; min-width: 0; }
+.results-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.results-tools form { display: flex; gap: 8px; flex: 1 1 260px; min-width: 0; }
 .results-heading button { padding: 10px; min-width: 44px; }
 .research-detail .scroll { background: var(--panel); }
 .research-detail .scroll td { max-width: none; }
@@ -284,5 +284,7 @@ footer small { margin-left: auto; font-size: inherit; }
   .research-list td:nth-child(3) { grid-column: 1; grid-row: auto; }
   .research-list td:nth-child(3) small { display: inline; margin-left: 8px; }
   .research-actions button { width: 100%; }
+  .results-tools { width: 100%; }
+  .results-tools form, .results-tools > button { width: 100%; }
   .filters .list-sort { width: 100%; }
 }

@@ -224,7 +224,7 @@ export default function ResearchMap({ jobs, openResearch, selected, setSelected,
                 <span>{formSummary(job)}</span>
                 {job.date} · {job.saved} {job.saved === 1 ? 'Organisation' : 'Organisationen'}
                 <Status value={job.status} />
-                {job.partial && <span>Teilstand</span>}
+                {job.partial && job.status === 'Downloadlimit erreicht' && <span>Gewählter Umfang verarbeitet</span>}
               </button>
             ))}
           </>

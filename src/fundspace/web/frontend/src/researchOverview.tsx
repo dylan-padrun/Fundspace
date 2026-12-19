@@ -216,7 +216,7 @@ export function ResearchOverview(state: Props) {
                         </button>
                       </td>
                       <td id={'info-' + job.id}>{job.date}</td>
-                      <td><Status value={job.status} />{job.partial && <small>Teilstand</small>}</td>
+                      <td><Status value={job.status} />{job.partial && job.status === 'Downloadlimit erreicht' && <small>Gewählter Umfang verarbeitet</small>}</td>
                       <td>
                         <span>{job.saved.toLocaleString('de-CH')}<span className="saved-label"> gespeichert</span></span>
                         <Icon name="arrow" size={18} />
