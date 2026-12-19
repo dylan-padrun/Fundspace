@@ -1,8 +1,15 @@
+import { lazy, Suspense } from 'react';
 import { flushSync } from 'react-dom';
 import { Icon } from './Icon';
 import type { Research } from './api';
 import { Status } from './components';
 import type { AppState } from './useAppState';
+
+const ResearchMap = lazy(() => import('./ResearchMap').catch(() => ({
+  default: () => (
+    <p role="alert">Die lokale Karte konnte nicht geladen werden. Öffne die Liste oder lade die Seite neu.</p>
+  ),
+})));
 
 type Props = Pick<
   AppState,
@@ -88,6 +95,9 @@ function CollectionToolbar({
         >
           <Icon name="rows" size={19} /> Liste
         </button>
+        <button aria-pressed={researchView === 'map'} onClick={() => changeView('map')}>
+          <Icon name="pin" size={19} /> Karte
+        </button>
       </div>
     </div>
   );
@@ -150,6 +160,10 @@ export function renderResearchOverview(state: Props) {
                 setStatusFilter('Alle Status');
               }}>Filter zurücksetzen</button>
             </div>
+          ) : researchView === 'map' ? (
+            <Suspense fallback={<p>Karte wird geladen …</p>}>
+              <ResearchMap key={JSON.stringify([researchQuery, statusFilter])} jobs={visible} openResearch={openResearch} />
+            </Suspense>
           ) : (
             ordered.map(([status, entries]) => (
               <section className="group" key={status}>

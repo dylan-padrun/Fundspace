@@ -1,0 +1,89 @@
+.research-map {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(275px, 28%);
+  gap: 20px;
+  margin-top: 24px;
+}
+.atlas, .map-panel {
+  min-width: 0;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--panel);
+}
+.atlas { background: #151c2c; }
+.map-tools, .map-key {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.map-tools button { min-width: 44px; padding: 8px 14px; }
+.map-tools button:first-child { margin-right: auto; }
+.map-tools [aria-pressed=true] { background: var(--action); color: white; }
+.geography {
+  display: block;
+  width: 100%;
+  aspect-ratio: 75 / 49;
+  margin-block: 16px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+}
+.geography:active { cursor: grabbing; }
+.geography path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.cantons { fill: #303e58; }
+.town-lines { fill: none; stroke: #536481; stroke-width: .55; }
+.borders { fill: none; stroke: #8a9aba; stroke-width: 1.15; }
+.rivers { fill: none; stroke: #4787bf; stroke-width: 1.2; }
+.lakes { fill: #3878af; }
+.city {
+  font-size: 12px;
+  font-weight: 600;
+  fill: #e6edff;
+  stroke: #192136;
+  stroke-width: 3px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+.marker { cursor: pointer; font-weight: 750; font-size: 12px; }
+.marker:hover > circle:first-of-type, .marker:focus-visible > circle:first-of-type {
+  stroke: white;
+  stroke-width: 2px;
+}
+.map-key { gap: 6px 24px; font-size: 14px; color: var(--blue); }
+.atlas p { margin: 10px 0; font-size: 15px; }
+.atlas small { color: var(--soft); }
+.map-caption { margin-bottom: 8px; font-weight: 650; }
+.map-panel { min-height: 0; overflow-y: auto; contain: size; }
+.map-panel h2 { margin: 10px 0 16px; }
+.place-link, .map-job {
+  display: flex;
+  text-align: left;
+  justify-content: space-between;
+  width: 100%;
+  color: var(--ink);
+  border: 0;
+  border-radius: 10px;
+  padding: 12px;
+}
+.place-link span { color: var(--blue); }
+.map-job {
+  background: var(--raised);
+  flex-direction: column;
+  align-items: flex-start;
+  color: var(--body);
+  font-size: 14px;
+  margin: 12px 0;
+  padding: 16px;
+}
+.map-job b { font-size: 17px; }
+.map-panel summary { padding: 12px 0; }
+@media (max-width: 940px) {
+  .research-map { grid-template-columns: minmax(0, 1fr); }
+  .map-panel { contain: none; max-height: 48vh; }
+}
+@media (max-width: 560px) {
+  .atlas, .map-panel { padding: 12px; }
+  .map-tools button { font-size: 14px; }
+  .city { display: none; }
+}

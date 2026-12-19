@@ -181,7 +181,10 @@ def _summaries():
             else:
                 status = research_view.effective_status(state, False)
             title, date = research_view.title_and_date(params, created)
+            towns = [{"bfsId": town.get("bfsId"), "name": town["name"], "canton": town.get("canton")}
+                     for town in params.get("towns", [])]
             rows.append({"id": path.name, "title": title, "date": date, "status": status,
+                         "towns": towns,
                          "saved": count, "partial": core.is_partial(state, params),
                          "processed": state.get("processed", 0), "limit": params.get("limit"),
                          "estimated_total": params.get("estimated_total"),

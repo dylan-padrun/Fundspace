@@ -68,6 +68,7 @@ def test_create_research_checks_catalog_and_starts_manually(local_api, monkeypat
     assert len(started) == 1
     summary = client.get("/api/researches").json()[0]
     assert summary["title"] == "Thun"
+    assert summary["towns"] == towns
     assert summary["estimated_total"] == 7
     assert summary["limit"] == 5
     stale = {**body, "confirmation":"d" * 32}

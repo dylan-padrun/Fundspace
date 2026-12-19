@@ -26,10 +26,10 @@
 .brand span { color: #60a5fa; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes stack-layer {
-    from { opacity: 0; transform: translate(-34px, 22px); }
-    to { opacity: 1; transform: translate(0, 0); }
+    0% { opacity: 0; transform: translate(-34px, 22px); }
+    5.2%, 100% { opacity: 1; transform: translate(0, 0); }
   }
-  .brand path { animation: stack-layer 520ms ease-in-out both; }
+  .brand path { animation: stack-layer 10s ease-in-out infinite both; }
   .brand g:nth-child(2) path { animation-delay: 140ms; }
   .brand g:nth-child(3) path { animation-delay: 280ms; }
 }
@@ -81,7 +81,7 @@ footer small { margin-left: auto; font-size: inherit; }
   justify-content: flex-start;
   gap: 6px 24px;
 }
-.switch { display: flex; order: -1; gap: 12px; }
+.switch { display: flex; flex-wrap: wrap; order: -1; gap: 12px; }
 .switch button {
   color: var(--soft);
   border: 0;

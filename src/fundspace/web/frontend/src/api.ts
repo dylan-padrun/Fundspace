@@ -1,5 +1,6 @@
 export type Research = {
   id: string;
+  towns?: Array<{ bfsId: number | string | null; name: string; canton?: string | null }>;
   title: string;
   date: string;
   status: string;

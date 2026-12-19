@@ -17,7 +17,7 @@ export function useAppState() {
   const [catalogs, setCatalogs] = useState<Catalogs | null>(null),
     [jobs, setJobs] = useState<Research[]>([]),
     [profiles, setProfiles] = useState<Profile[]>([]);
-  const [researchView, setResearchView] = useState<'gallery' | 'list'>('gallery');
+  const [researchView, setResearchView] = useState<'gallery' | 'list' | 'map'>('gallery');
   const [researchesLoaded, setResearchesLoaded] = useState(false);
   const [jobId, setJobId] = useState(''),
     [profileId, setProfileId] = useState(''),

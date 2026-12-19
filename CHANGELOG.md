@@ -4,6 +4,12 @@
 
 ## Unveröffentlicht
 
+### Lokale Recherchekarte und Logo · 19.12.2026
+
+- Die dritte Ansicht unter «Meine Recherchen» ordnet gespeicherte BFS-Nummern den Gemeindegebieten zu. Sie gruppiert nahe Orte und zeigt gemeinsame Recherchen, Mehrfachbelegungen, Abdeckung und fehlende Zuordnungen. Die lokale API liefert dafür pro Gemeinde Kennung, Name und Kanton.
+- Vereinfachte Vektordaten ©swisstopo aus swissBOUNDARIES3D 01/2026 und swissTLMRegio 2026. Die Karte wird beim ersten Aufruf separat geladen. Die Logoanimation beginnt alle zehn Sekunden erneut und respektiert reduzierte Bewegung.
+- Offline unter Linux geprüft mit TypeScript, Vite, React-Rendering, synthetischen Zuordnungen und temporärer SQLite-Datenbank. Alle 2’110 Markierungen liegen im jeweiligen vereinfachten Gemeindegebiet. Vite meldet die Grösse des separaten Kartenmoduls (rund 819 kB). Pytest fehlt. Browser-, Tastatur- und Windows-Prüfung ausstehend. Keine Register- oder Modellabfragen.
+
 ### Entwurf J «Mappen» · 19.12.2026
 
 - Dunkle Oberfläche mit oberer Navigation, einmaliger Logoanimation und Systemangaben am Seitenende in allen Bereichen. Die Mappen sind nach Status gruppiert. Die Listenansicht übernimmt Suche und Filter.
