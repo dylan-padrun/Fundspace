@@ -87,10 +87,13 @@ test('Status-specific controls keep a single Excel action', () => {
     assert.ok(output.includes(action));
     assert.equal(output.includes('<progress'), progress);
     assert.equal(output.match(/Recherche als Excel exportieren/g).length, 1);
-    assert.match(output, /class="results-tools"/);
+    assert.match(output, /class="research-actions" role="group"/);
+    assert.doesNotMatch(output, /Weitere Aktionen/);
     assert.doesNotMatch(output, />Teilstand</);
   }
   assert.match(detail({ ...sample, archived: true }), /Wiederherstellen/);
+  assert.match(detail(sample), /Organisation ergänzen/);
+  assert.match(detail(sample), /Archivieren/);
 });
 
 test('Navigation preserves collection, sorting, filter and page', () => {

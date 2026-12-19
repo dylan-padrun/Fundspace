@@ -87,7 +87,6 @@ async function main() {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.getByText('Suchkriterien und Abrufdetails', { exact: false }).click();
   await page.getByText('Gewählter Umfang', { exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Weitere Aktionen' }).click();
   await page.getByRole('button', { name: 'Archivieren', exact: true }).click();
   await page.getByRole('button', { name: 'Archiv', exact: true }).click();
   await entry.click();

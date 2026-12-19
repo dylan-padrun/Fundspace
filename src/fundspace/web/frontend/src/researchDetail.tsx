@@ -115,7 +115,6 @@ function ManualOrganization({ jobId, perform, setManual, busy }: Props) {
 export function ResearchDetail(state: Props) {
   const { busy, chosenJob: job, jobId, manual, moveResearch, navigate, perform, profileId, profiles,
     query, refresh, resultMeta, resultPage, rows, setManual, setProfileId, setQuery, setResultPage } = state;
-  const [more, setMore] = useState(false);
   if (!job) return <p role="status">{state.researchesLoaded ? 'Recherche wird geöffnet …' : 'Recherchen werden geladen …'}</p>;
   if (job.status === 'Sicherung prüfen') {
     return <Card title={job.title}><p role="alert">Die Recherche konnte nicht gelesen werden. Bitte Sicherung prüfen.</p></Card>;
@@ -134,12 +133,42 @@ export function ResearchDetail(state: Props) {
   );
   return (
     <div className="research-detail">
-      <div className="research-heading">
-        <h1 tabIndex={-1}>{areaLabel(job)}</h1>
-        <Status value={job.status} />
-        {job.archived && <span>Archiviert</span>}
+      <div className="research-top">
+        <div className="research-identity">
+          <div className="research-heading">
+            <h1 tabIndex={-1}>{areaLabel(job)}</h1>
+            <Status value={job.status} />
+            {job.archived && <span>Archiviert</span>}
+          </div>
+          <p className="research-meta">{[formSummary(job), job.date].filter(Boolean).join(' · ')}</p>
+        </div>
+        <div className="research-actions" role="group" aria-label="Aktionen für diese Recherche">
+          {job.archived ? (
+            <button className="primary" disabled={busy} onClick={moveResearch}>Wiederherstellen</button>
+          ) : running ? (
+            <button className="primary" disabled={busy || job.status === 'Pause angefordert'}
+              onClick={() => void perform('Pause angefordert', () => request('/researches/' + jobId + '/pause', { method: 'POST' }))}>
+              {job.status === 'Pause angefordert' ? 'Pause angefordert' : 'Abruf pausieren'}
+            </button>
+          ) : resumable && (
+            <button className="primary" disabled={busy}
+              onClick={() => void perform('Recherche fortgesetzt', () => request('/researches/' + jobId + '/resume', { method: 'POST' }))}>
+              Abruf fortsetzen
+            </button>
+          )}
+          <button className={finished && !job.archived ? 'primary' : undefined} disabled={busy}
+            onClick={() => void perform('Recherche als Excel exportiert', () => request('/researches/' + jobId + '/export'))}>
+            <Icon name="download" /> Recherche als Excel exportieren
+          </button>
+          {assessment}
+          {!running && !job.archived && (
+            <button disabled={busy} onClick={() => setManual(!manual)}>
+              <Icon name="plus" /> {manual ? 'Ergänzung schliessen' : 'Organisation ergänzen'}
+            </button>
+          )}
+          {finished && !job.archived && <button disabled={busy} onClick={moveResearch}>Archivieren</button>}
+        </div>
       </div>
-      <p className="research-meta">{[formSummary(job), job.date].filter(Boolean).join(' · ')}</p>
       {(running || paused) && <ResearchProgress job={job} />}
       {job.partial && (
         <p className="partial">
@@ -150,51 +179,15 @@ export function ResearchDetail(state: Props) {
       )}
       {job.error && <p className="notice warning" role="alert">{job.error}</p>}
       {resumable && <p className="resume-info">Beim Fortsetzen ruft Fundspace weitere Registereinträge aus LINDAS ab und speichert sie lokal.</p>}
-      <div className="research-actions">
-        {job.archived ? (
-          <button className="primary" disabled={busy} onClick={moveResearch}>Wiederherstellen</button>
-        ) : running ? (
-          <button className="primary" disabled={busy || job.status === 'Pause angefordert'}
-            onClick={() => void perform('Pause angefordert', () => request('/researches/' + jobId + '/pause', { method: 'POST' }))}>
-            {job.status === 'Pause angefordert' ? 'Pause angefordert' : 'Abruf pausieren'}
-          </button>
-        ) : resumable && (
-          <button className="primary" disabled={busy}
-            onClick={() => void perform('Recherche fortgesetzt', () => request('/researches/' + jobId + '/resume', { method: 'POST' }))}>
-            Abruf fortsetzen
-          </button>
-        )}
-        {finished && !job.archived && assessment}
-        <button className="link" aria-expanded={more} onClick={() => setMore(!more)}>
-          Weitere Aktionen <Icon name="down" size={16} />
-        </button>
-      </div>
-      {more && (
-        <div className="research-actions secondary-actions">
-          {(!finished || job.archived) && assessment}
-          {!running && !job.archived && (
-            <button disabled={busy} onClick={() => { setManual(true); setMore(false); }}>
-              <Icon name="plus" /> Organisation ergänzen
-            </button>
-          )}
-          {finished && !job.archived && <button disabled={busy} onClick={moveResearch}>Archivieren</button>}
-        </div>
-      )}
       {manual && !running && !job.archived && <ManualOrganization {...state} />}
       {job.status !== 'Manuelle Liste' && <ResearchCriteria job={job} />}
       <div className="results-heading">
         <h2>{job.saved.toLocaleString('de-CH')} {job.saved === 1 ? 'Organisation' : 'Organisationen'}</h2>
-        <div className="results-tools">
-          <form role="search" onSubmit={(event) => { event.preventDefault(); refresh(); }}>
-            <input type="search" aria-label="Organisation suchen" placeholder="Organisation suchen"
-              value={query} onChange={(event) => { setQuery(event.target.value); setResultPage(0); }} />
-            <button aria-label="Suchen"><Icon name="research" /></button>
-          </form>
-          <button className="primary" disabled={busy}
-            onClick={() => void perform('Recherche als Excel exportiert', () => request('/researches/' + jobId + '/export'))}>
-            <Icon name="download" /> Recherche als Excel exportieren
-          </button>
-        </div>
+        <form role="search" onSubmit={(event) => { event.preventDefault(); refresh(); }}>
+          <input type="search" aria-label="Organisation suchen" placeholder="Organisation suchen"
+            value={query} onChange={(event) => { setQuery(event.target.value); setResultPage(0); }} />
+          <button aria-label="Suchen"><Icon name="research" /></button>
+        </form>
       </div>
       {query && <p role="status">{resultMeta.visible} Treffer · Excel enthält den gesamten gespeicherten Stand.</p>}
       {job.missing_purpose ? <p>{job.missing_purpose} Organisationen ohne Zweckangabe.</p> : null}

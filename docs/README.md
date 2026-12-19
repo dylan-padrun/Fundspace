@@ -38,7 +38,7 @@ Lange Gemeindeauswahlen erscheinen verkürzt, bei mehreren Kantonen beispielswei
 
 ### Geöffnete Recherche
 
-Die Ergebnisliste zeigt Organisation, Rechtsform / Typ, Ort und Zweck / Tätigkeit. Mit **Mehr anzeigen** liest du einen langen Zweck vollständig. Das Suchfeld filtert nach Organisationsnamen. **Recherche als Excel exportieren** steht neben der Suche und enthält alle gespeicherten Organisationen mit dem vollständigen Zweck und den sechs Exportspalten, unabhängig von der Suche. Für die profilbezogene Bewertung wechselst du mit **KI-Bewertung** zur Auswahl von Profil, Umfang und Modell.
+Die Ergebnisliste zeigt Organisation, Rechtsform / Typ, Ort und Zweck / Tätigkeit. Mit **Mehr anzeigen** liest du einen langen Zweck vollständig. Das Suchfeld filtert nach Organisationsnamen. Rechts neben dem Recherchetitel stehen die verfügbaren Aktionen. **Recherche als Excel exportieren** enthält alle gespeicherten Organisationen mit dem vollständigen Zweck und den sechs Exportspalten, unabhängig von der Suche. Für die profilbezogene Bewertung wechselst du mit **KI-Bewertung** zur Auswahl von Profil, Umfang und Modell.
 
 - **Läuft** zeigt den Fortschritt und die Wartezeit an. **Abruf pausieren** kann eine bereits laufende Anfrage noch abschliessen lassen. Das Schliessen des Browserfensters allein beendet den Abruf nicht.
 - **Pausiert** oder **Unterbrochen** kannst du mit **Abruf fortsetzen** manuell weiterführen. Beachte angezeigte Fehler und Wartezeiten. Auch nach einem Neustart ist eine manuelle Fortsetzung erforderlich.
@@ -46,7 +46,7 @@ Die Ergebnisliste zeigt Organisation, Rechtsform / Typ, Ort und Zweck / Tätigke
 
 Öffne **Suchkriterien und Abrufdetails**, um alle gewählten Gemeinden und Rechtsformen, die ursprüngliche Trefferzahl, den gewählten Umfang, die verarbeiteten Einträge und die gespeicherten Organisationen zu sehen. Bei mehreren Gemeinden kannst du darin gezielt nach einem Namen oder Kanton suchen. Ältere Aufträge ohne eigene Einstellung verwenden 10 Sekunden Abrufabstand.
 
-Unter **Weitere Aktionen** kannst du Organisationen mit Quellenangabe ergänzen oder eine erledigte Recherche bzw. manuelle Liste **archivieren**. Zum Wiederherstellen öffnest du **Archiv**, wählst die Recherche und klickst auf **Wiederherstellen**. Ergebnisse und Bewertungen bleiben erhalten. Während eines Registerabrufs oder KI-Laufs sind Änderungen am Archiv gesperrt.
+**Organisation ergänzen** und **Archivieren** sind ebenfalls rechts beim Recherchetitel sichtbar, sobald die jeweilige Aktion möglich ist. Zum Wiederherstellen öffnest du **Archiv**, wählst die Recherche und klickst auf **Wiederherstellen**. Ergebnisse und Bewertungen bleiben erhalten. Während eines Registerabrufs oder KI-Laufs sind Änderungen am Archiv gesperrt. Auf schmalen Fenstern stehen die Aktionen unter den Rechercheangaben.
 
 Recherche und KI-Bewertungen zeigen bis zu 50 Organisationen pro Ergebnisseite. Mit **Zurück** und **Vor** unter den Ergebnissen wechselst du die Seite. In schmalen Fenstern erscheinen die Felder pro Organisation als beschriftete Blöcke.
 

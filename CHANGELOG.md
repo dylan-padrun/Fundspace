@@ -4,6 +4,10 @@
 
 ## Unveröffentlicht
 
+### Sichtbare Rechercheaktionen · 19.12.2026
+
+- Die verfügbaren Aktionen stehen rechts neben den Rechercheangaben in gleich breiten Schaltflächen. Pause oder Fortsetzung, Excel, KI-Bewertung, manuelle Ergänzung und Archivieren sind unmittelbar erreichbar. Bei schmalen Fenstern ordnen sie sich unter den Rechercheangaben an.
+
 ### Sichtbare Navigation beim Scrollen · 19.12.2026
 
 - Die Kopfzeile mit Logo, Bereichsnavigation und Seitenverlauf bleibt beim Scrollen am oberen Fensterrand sichtbar. Ihr Hintergrund deckt den vorbeiziehenden Inhalt ab.
