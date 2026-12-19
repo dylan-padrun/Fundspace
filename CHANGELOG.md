@@ -4,6 +4,10 @@
 
 ## Unveröffentlicht
 
+### Sichtbare Navigation beim Scrollen · 19.12.2026
+
+- Die Kopfzeile mit Logo, Bereichsnavigation und Seitenverlauf bleibt beim Scrollen am oberen Fensterrand sichtbar. Ihr Hintergrund deckt den vorbeiziehenden Inhalt ab.
+
 ### Aktionen in der Recherche · 19.12.2026
 
 - «Recherche als Excel exportieren» steht bei der Organisationssuche. Die Abrufsteuerung und KI-Bewertung bleiben oben, seltenere Aktionen unter «Weitere Aktionen».

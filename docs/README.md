@@ -6,7 +6,7 @@ Starte unter Windows `Starten.bat` und öffne [Fundspace im Browser](http://127.
 
 ## Oberfläche und Navigation
 
-Du startest auf **Meine Recherchen**. Oben wechselst du zwischen Recherche, KI-Bewertungen, Vereinsprofilen und Einstellungen. Die lokale Konfiguration und die Version findest du am Seitenende. «Zefix-Zugang hinterlegt» sagt aus, dass Zugangsdaten gespeichert sind. Den aktuellen Verbindungsstatus prüfst du in den Einstellungen.
+Du startest auf **Meine Recherchen**. Die Kopfzeile mit Logo und Navigation bleibt beim Scrollen sichtbar. Oben wechselst du zwischen Recherche, KI-Bewertungen, Vereinsprofilen und Einstellungen. Die lokale Konfiguration und die Version findest du am Seitenende. «Zefix-Zugang hinterlegt» sagt aus, dass Zugangsdaten gespeichert sind. Den aktuellen Verbindungsstatus prüfst du in den Einstellungen.
 
 Mit **Zurück** und **Vor** in der Kopfzeile wechselst du zwischen den zuletzt besuchten Seiten und Ansichten. Bei mittlerer Breite erscheinen die beiden Schaltflächen als Pfeile. Der Verlauf gilt für das geöffnete Fenster bis zum Neuladen. Er merkt sich beispielsweise die gefilterte Übersicht, die auf der Karte gewählte Gemeinde und die Ergebnisseite. Eine neue Seitenwahl ersetzt den bisherigen Vorwärtspfad.
 
