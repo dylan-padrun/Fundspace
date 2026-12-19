@@ -4,6 +4,10 @@
 
 ## Unveröffentlicht
 
+### Logoanimation · 19.12.2026
+
+- Die drei Logoebenen erscheinen im Abstand von ungefähr einer Sekunde. Nach einer kurzen Pause wiederholt sich die Animation. Die Einstellung für reduzierte Bewegung zeigt das Logo statisch.
+
 ### Kompakte Rechercheliste und direkte Ergebnisansicht · 19.12.2026
 
 - Eine Tabellenzeile öffnet direkt die Organisationen. Die Suche findet auch Gemeinden und Rechtsformen, die in der Übersicht nur zusammengefasst erscheinen. Seitenverlauf, Sortierung, Archiv und Seitennummer bleiben beim Zurückgehen erhalten.

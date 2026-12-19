@@ -25,13 +25,24 @@
 .brand svg { margin-right: 12px; }
 .brand span { color: #60a5fa; }
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes stack-layer {
-    0% { opacity: 0; transform: translate(-34px, 22px); }
-    5.2%, 100% { opacity: 1; transform: translate(0, 0); }
+  @keyframes first-layer {
+    0% { opacity: 0; transform: translate(-20px, 14px); }
+    10%, 90% { opacity: 1; transform: translate(0, 0); }
+    100% { opacity: 0; transform: translate(0, 0); }
   }
-  .brand path { animation: stack-layer 10s ease-in-out infinite both; }
-  .brand g:nth-child(2) path { animation-delay: 140ms; }
-  .brand g:nth-child(3) path { animation-delay: 280ms; }
+  @keyframes second-layer {
+    0%, 24% { opacity: 0; transform: translate(-20px, 14px); }
+    35%, 90% { opacity: 1; transform: translate(0, 0); }
+    100% { opacity: 0; transform: translate(0, 0); }
+  }
+  @keyframes third-layer {
+    0%, 49% { opacity: 0; transform: translate(-20px, 14px); }
+    60%, 90% { opacity: 1; transform: translate(0, 0); }
+    100% { opacity: 0; transform: translate(0, 0); }
+  }
+  .brand g:nth-child(1) path { animation: first-layer 4s ease-in-out infinite; }
+  .brand g:nth-child(2) path { animation: second-layer 4s ease-in-out infinite; }
+  .brand g:nth-child(3) path { animation: third-layer 4s ease-in-out infinite; }
 }
 .topbar nav {
   display: flex;

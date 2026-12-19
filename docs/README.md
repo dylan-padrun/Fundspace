@@ -32,6 +32,8 @@ Fundspace sendet jeweils eine Registeranfrage und wartet vor der nächsten den g
 
 In der **Liste** siehst du pro Recherche das Gebiet und die Rechtsformen, den Erstellzeitpunkt, den Abrufstatus und die Anzahl gespeicherter Organisationen. Laufende, pausierte und unterbrochene Abrufe stehen oben. Sortiere nach Datum oder Gemeinde und blättere durch bis zu 25 Recherchen pro Seite. Klicke auf eine Zeile oder wähle sie mit Tab und Eingabetaste, um die Recherche direkt zu öffnen.
 
+Die drei Ebenen im Logo erscheinen nacheinander im Abstand von ungefähr einer Sekunde. Nach einer kurzen Pause beginnt die Animation erneut. Bei aktivierter Einstellung für reduzierte Bewegung bleibt das Logo statisch.
+
 Lange Gemeindeauswahlen erscheinen verkürzt, bei mehreren Kantonen beispielsweise als «47 Gemeinden · 3 Kantone». Die Suche berücksichtigt alle gespeicherten Gemeinden, Kantone, Rechtsformen und das Datum. Mit dem Statusfilter kannst du zum Beispiel nur erledigte Recherchen anzeigen. Mit **Meine Recherchen** kommst du zur bisherigen Übersicht zurück.
 
 ### Geöffnete Recherche
