@@ -64,11 +64,11 @@ button {
 }
 button:hover:not(:disabled) { background: var(--blue-pale); border-color: #86ade9; }
 button:disabled, select:disabled { background: var(--line); color: var(--body); border-color: var(--line); cursor: not-allowed; }
-.actions:has(.primary) { justify-content: flex-start; }
+.actions > .primary { margin-inline-start: auto; }
 button.primary { color: white; background: var(--action); border-color: var(--action); }
 button.primary:hover:not(:disabled) { color: white; background: #194fc6; border-color: #194fc6; }
 button.primary:disabled { background: var(--line); color: var(--body); border-color: transparent; box-shadow: none; }
-button.link, button.link:hover:not(:disabled) { border: 0; background: none; padding: 6px 0; min-height: 36px; }
+button.link, button.link:hover:not(:disabled) { border: 0; background: none; padding: 6px 0; min-height: 44px; }
 button.link:hover:not(:disabled) { color: white; text-decoration: underline; text-underline-offset: 4px; }
 :focus-visible { outline: 3px solid #a2d6ff; outline-offset: 3px; }
 input::placeholder { color: var(--soft); opacity: 1; }
@@ -115,7 +115,8 @@ input::file-selector-button {
 .card .actions + button { margin-top: 20px; }
 .card > button + p, .card > div + p, .card > details { margin-top: 16px; }
 .card > form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr)); gap: 18px; align-items: end; }
-.card form button { justify-self: start; }
+.card form > .primary { grid-column: 1/-1; justify-self: end; }
+.card > button.primary { display: flex; margin-inline-start: auto; }
 .card form .actions { margin: 0; grid-column: 1/-1; justify-content: flex-start; }
 .actions, .toolbar { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .actions { justify-content: space-between; margin-top: 24px; }
@@ -129,6 +130,21 @@ progress::-webkit-progress-value { background: var(--blue); }
 progress::-moz-progress-bar { background: var(--blue); }
 summary { color: var(--blue); font-weight: 600; cursor: pointer; }
 details p { margin-top: 10px; }
+.pagination {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.pagination button:first-child { justify-self: start; }
+.pagination button:last-child { justify-self: end; }
+.pagination span { text-align: center; color: var(--body); }
+@media (max-width: 550px) {
+  .pagination { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pagination span { grid-column: 1 / -1; grid-row: 1; }
+  .pagination button { width: 100%; padding-inline: 6px; }
+}
 .scroll { overflow: auto; max-height: 65vh; border: 1px solid var(--line); border-radius: 12px; }
 table { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; }
 .scroll table { min-width: 940px; }
@@ -140,6 +156,25 @@ th { background: var(--raised); color: var(--soft); font-weight: 650; font-size:
 .scroll td:nth-child(4), .scroll td:nth-child(6) { min-width: 205px; }
 .scroll td:first-child { min-width: 154px; font-weight: 650; }
 tr { border-bottom: 1px solid var(--line); }
+.cell-label { display: none; }
+@media (max-width: 1120px) {
+  .scroll { border: 0; border-radius: 0; }
+  .scroll table, .scroll tbody { display: block; min-width: 0; }
+  .scroll thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .scroll tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .scroll tr td:nth-child(n) { display: block; min-width: 0; max-width: none; padding: 10px 14px; }
+  .scroll tr td:is(:first-child, :nth-child(n+4)) { grid-column: 1 / -1; }
+  .cell-label { display: block; margin-bottom: 4px; color: var(--soft); font-size: 13px; font-weight: 600; }
+}
+@media (max-width: 520px) {
+  .scroll tr { grid-template-columns: minmax(0, 1fr); }
+}
 tbody tr:last-child { border-bottom: 0; }
 tbody tr:hover { background: var(--raised); }
 .status {
@@ -215,11 +250,11 @@ tbody tr:hover { background: var(--raised); }
 }
 @media (max-width: 650px) {
   .actions > *, .toolbar > * { flex: 1 1 auto; }
-  .card form .actions button { width: 100%; }
+  .card form button, .card .actions button { width: 100%; }
   .card > button:not(.link, .skip) { width: 100%; margin-inline: 0; }
   .card > button + button { margin-top: 10px; }
   .card h2 { font-size: 19px; }
-  .card > form { grid-template-columns: 1fr; }
+  .card > form { grid-template-columns: minmax(0, 1fr); }
   h1 { font-size: clamp(25px, 7vw, 32px); margin-bottom: 20px; }
   input:not([type=checkbox], [type=radio]), select { font-size: 16px; }
 }

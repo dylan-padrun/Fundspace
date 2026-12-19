@@ -31,29 +31,24 @@ export function Card({ title, icon, children }: { title: string; icon?: IconName
   );
 }
 
+const columns = ['Organisation', 'Rechtsform / Typ', 'Ort', 'Zweck / Tätigkeit', 'Bewertung', 'Begründung'];
+
 export const Grid = memo(function Grid({ rows }: { rows: Result[] }) {
   return (
-    <div className="scroll">
+    <div className="scroll" tabIndex={0} role="region" aria-label="Ergebnistabelle">
       <table>
         <thead>
-          <tr>
-            <th>Organisation</th>
-            <th>Rechtsform / Typ</th>
-            <th>Ort</th>
-            <th>Zweck / Tätigkeit</th>
-            <th>Bewertung</th>
-            <th>Begründung</th>
-          </tr>
+          <tr>{columns.map((column) => <th scope="col" key={column}>{column}</th>)}</tr>
         </thead>
         <tbody>
-          {rows.map((r, i) => (
-            <tr key={String(r.Organisation) + i}>
-              <td>{r.Organisation}</td>
-              <td>{r['Rechtsform / Typ']}</td>
-              <td>{r.Ort}</td>
-              <td>{r['Zweck / Tätigkeit']}</td>
-              <td>{r.Bewertung}</td>
-              <td>{r.Begründung}</td>
+          {rows.map((row, index) => (
+            <tr key={String(row.Organisation) + index}>
+              {columns.map((column) => (
+                <td key={column}>
+                  <span className="cell-label" aria-hidden="true">{column}</span>
+                  {row[column]}
+                </td>
+              ))}
             </tr>
           ))}
         </tbody>
@@ -74,17 +69,17 @@ export function PageControls({
   const pages = Math.max(1, Math.ceil(total / 50));
   if (pages === 1 && page === 0) return null;
   return (
-    <div className="actions">
+    <nav className="pagination" aria-label="Ergebnisseiten">
       <button disabled={page === 0} onClick={() => onChange(page - 1)}>
-        Vorherige 50
+        <Icon name="back" size={17} /> Zurück
       </button>
       <span>
         Seite {page + 1} von {pages} · {total} Treffer
       </span>
       <button disabled={page + 1 >= pages} onClick={() => onChange(page + 1)}>
-        Nächste 50
+        Vor <Icon name="arrow" size={17} />
       </button>
-    </div>
+    </nav>
   );
 }
 

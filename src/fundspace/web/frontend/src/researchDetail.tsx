@@ -169,7 +169,7 @@ export function renderResearchDetail(state: Props) {
       </Card>
       <Card title="Organisationen" icon="building">
         <div className="toolbar">
-          <input
+          <input type="search"
             id="results"
             aria-label="Organisation suchen"
             placeholder="Organisation suchen"
@@ -213,7 +213,10 @@ export function renderResearchDetail(state: Props) {
             <Field label="Ort" name="town" />
             <Field label="Zweck / Tätigkeit" name="purpose" />
             <Field label="Quelle" name="source" required />
-            <button className="primary">Speichern</button>
+            <div className="actions">
+              <button type="button" onClick={() => setManual(false)}>Abbrechen</button>
+              <button className="primary" disabled={busy}>Speichern</button>
+            </div>
           </form>
         )}
         <p>

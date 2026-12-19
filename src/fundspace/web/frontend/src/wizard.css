@@ -13,6 +13,7 @@
   padding: 12px 0 4px;
   justify-content: flex-start;
 }
+.steps [aria-current=step] { background: var(--blue-pale); color: var(--ink); }
 .steps button:disabled { border-color: var(--line); color: var(--soft); }
 .steps span { width: 21px; flex: none; display: grid; place-items: center; }
 .steps svg { color: #89e6cd; }
@@ -82,6 +83,7 @@ input:is([type=checkbox], [type=radio]) {
 .remove span { color: var(--blue); font-size: 23px; }
 .picker aside .link:last-child { margin-top: auto; }
 .question .actions { justify-content: space-between; padding-top: 22px; border-top: 1px solid var(--line); }
+.question .actions > .link { padding-inline: 12px; border: 1px solid var(--field); }
 .question .primary { min-height: 54px; width: min(100%, 267px); }
 .selection-summary, .count-result, .confirmation, .scope { margin: 0 0 24px; }
 .selection-summary, .confirmation > div {
@@ -121,6 +123,6 @@ input:is([type=checkbox], [type=radio]) {
   .step-label { display: none; }
   .steps button { align-items: center; }
   .steps { margin-bottom: 16px; }
-  .question .actions { flex-direction: column-reverse; align-items: stretch; }
+  .question .actions { flex-direction: column; align-items: stretch; }
   .question .primary { width: 100%; }
 }

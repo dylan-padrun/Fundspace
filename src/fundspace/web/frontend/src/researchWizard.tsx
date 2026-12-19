@@ -29,6 +29,8 @@ type Props = Pick<
   | 'navigate'
   | 'setSpeed'
   | 'setStep'
+  | 'reachedStep'
+  | 'setReachedStep'
   | 'setTownIds'
   | 'setTownQuery'
   | 'speed'
@@ -119,9 +121,11 @@ export function renderResearchWizard(state: Props) {
   const validCount = !!confirmation && count !== null && count > 0 && validSpeed;
   const complete = selectedTowns.length > 0 && selectedForms.length > 0 &&
     selectedTowns.length === townIds.length && selectedForms.length === formIds.length;
-  const canNext = [selectedTowns.length > 0, complete, validCount, validAmount, validAmount && validCount && complete][step];
+  const validSteps = [selectedTowns.length > 0, complete, validCount, validAmount, validAmount && validCount && complete];
+  const canNext = validSteps[step];
 
   function invalidate() {
+    state.setReachedStep(step);
     setCount(null);
     setConfirmation('');
   }
@@ -146,7 +150,7 @@ export function renderResearchWizard(state: Props) {
           <button
             key={x}
             aria-label={`Schritt ${i + 1} · ${x}`}
-            disabled={i > step || busy}
+            disabled={busy || i > state.reachedStep || (i > step && !validSteps.slice(step, i).every(Boolean))}
             aria-current={step === i ? 'step' : undefined}
             onClick={() => setStep(i)}
           >

@@ -15,6 +15,10 @@ type Props = Pick<
   AppState,
   | 'busy'
   | 'notice'
+  | 'mapPlace'
+  | 'selectMapPlace'
+  | 'coverage'
+  | 'setCoverage'
   | 'jobs'
   | 'navigate'
   | 'openResearch'
@@ -30,7 +34,7 @@ type Props = Pick<
   | 'researchesLoaded'
 >;
 
-export function StartActions({ busy, navigate, resetSearchSelection, step, townIds }: Props) {
+function StartActions({ busy, navigate, resetSearchSelection, step, townIds }: Props) {
   const draft = step > 0 || townIds.length > 0;
   return (
     <div className="start-actions">
@@ -51,7 +55,7 @@ export function StartActions({ busy, navigate, resetSearchSelection, step, townI
 }
 
 function CollectionToolbar({
-  jobs, statusFilter, setStatusFilter, researchView, setResearchView,
+  jobs, statusFilter, setStatusFilter, researchView, setResearchView, researchQuery, setResearchQuery,
 }: Props) {
   function changeView(next: AppState['researchView']) {
     if (researchView === next) return;
@@ -66,18 +70,6 @@ function CollectionToolbar({
   if (statusFilter !== 'Alle Status') statuses.add(statusFilter);
   return (
     <div className="collection-toolbar">
-      <div className="filter">
-        <Icon name="filter" size={17} />
-        <select
-          aria-label="Status"
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-        >
-          <option>Alle Status</option>
-          {[...statuses].sort().map((s) => <option key={s}>{s}</option>)}
-        </select>
-        <Icon name="down" size={15} />
-      </div>
       <div className="switch" role="group" aria-label="Ansicht">
         <button
           aria-pressed={researchView === 'gallery'}
@@ -99,13 +91,38 @@ function CollectionToolbar({
           <Icon name="pin" size={19} /> Karte
         </button>
       </div>
+      <div className="filters">
+        <label className="search">
+          <Icon name="research" />
+          <input type="search" aria-label="Recherchen suchen" placeholder="Gemeinde oder Datum suchen"
+            value={researchQuery} onChange={(e) => setResearchQuery(e.target.value)} />
+        </label>
+        <div className="filter">
+          <Icon name="filter" size={17} />
+          <select
+            aria-label="Status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option>Alle Status</option>
+            {[...statuses].sort().map((s) => <option key={s}>{s}</option>)}
+          </select>
+          <Icon name="down" size={15} />
+        </div>
+        {(researchQuery || statusFilter !== 'Alle Status') && (
+          <button className="link" onClick={() => {
+            setResearchQuery('');
+            setStatusFilter('Alle Status');
+          }}>Filter zurücksetzen</button>
+        )}
+      </div>
     </div>
   );
 }
 
 export function renderResearchOverview(state: Props) {
   const {
-    jobs, openResearch, researchQuery, setResearchQuery, setStatusFilter, statusFilter,
+    jobs, openResearch, researchQuery, statusFilter,
     researchView, researchesLoaded,
   } = state;
   const terms = researchQuery.trim().toLocaleLowerCase().split(/\s+/);
@@ -133,11 +150,7 @@ export function renderResearchOverview(state: Props) {
       <div className="library-title">
         <h1>Meine Recherchen</h1>
         {jobs.length > 0 && (
-          <label className="search">
-            <Icon name="research" />
-            <input type="search" aria-label="Recherchen suchen" placeholder="Gemeinde oder Datum suchen"
-              value={researchQuery} onChange={(e) => setResearchQuery(e.target.value)} />
-          </label>
+          <StartActions {...state} />
         )}
       </div>
       {!researchesLoaded && !state.notice && <p>Recherchen werden geladen …</p>}
@@ -155,14 +168,15 @@ export function renderResearchOverview(state: Props) {
           {!visible.length ? (
             <div className="empty">
               <h2>Keine passende Recherche</h2>
-              <button className="link" onClick={() => {
-                setResearchQuery('');
-                setStatusFilter('Alle Status');
-              }}>Filter zurücksetzen</button>
             </div>
           ) : researchView === 'map' ? (
             <Suspense fallback={<p>Karte wird geladen …</p>}>
-              <ResearchMap key={JSON.stringify([researchQuery, statusFilter])} jobs={visible} openResearch={openResearch} />
+              <ResearchMap
+                key={JSON.stringify([researchQuery, statusFilter, state.mapPlace])}
+                jobs={visible} openResearch={openResearch}
+                selected={state.mapPlace} setSelected={state.selectMapPlace}
+                coverage={state.coverage} setCoverage={state.setCoverage}
+              />
             </Suspense>
           ) : (
             ordered.map(([status, entries]) => (

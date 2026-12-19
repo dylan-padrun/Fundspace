@@ -60,15 +60,26 @@ function Marker({ group, active }: { group: Cluster; active: boolean }) {
   );
 }
 
-type Props = { jobs: Research[]; openResearch: (id: string) => void };
+type Props = {
+  jobs: Research[];
+  openResearch: (id: string) => void;
+  selected?: number;
+  setSelected: (id?: number) => void;
+  coverage: boolean;
+  setCoverage: (enabled: boolean) => void;
+};
 
-export default function ResearchMap({ jobs, openResearch }: Props) {
+export default function ResearchMap({ jobs, openResearch, selected, setSelected, coverage, setCoverage }: Props) {
   const { places, unplaced } = locate(jobs);
-  const [view, setView] = useState(initial);
-  const [selected, setSelected] = useState<number>();
+  const current = places.find((place) => place.id === selected);
+  const [view, setView] = useState(() => {
+    if (!current) return initial;
+    const jobsHere = new Set(current.jobs.map((job) => job.id));
+    const extent = fitPlaces(places.filter((item) => item.jobs.some((job) => jobsHere.has(job.id))));
+    return viewport(extent, extent.zoom);
+  });
   const [hovered, setHovered] = useState<number>();
   const [focusedJob, setFocusedJob] = useState<string>();
-  const [coverage, setCoverage] = useState(false);
   const [mapWidth, setMapWidth] = useState(840);
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<{ origin: Point; start: Point } | null>(null);
@@ -78,7 +89,6 @@ export default function ResearchMap({ jobs, openResearch }: Props) {
     return () => observer.disconnect();
   }, []);
 
-  const current = places.find((place) => place.id === selected);
   const hover = places.find((place) => place.id === hovered);
   const related = hover ?? current;
   const highlighted = new Set(related?.jobs.map((job) => job.id));
@@ -90,19 +100,8 @@ export default function ResearchMap({ jobs, openResearch }: Props) {
     && Math.abs(point.y - view.y) <= height / (2 * view.zoom);
   const groups = clusterPlaces(places.filter(visible), units * 40);
 
-  function selectPlace(id: number) {
-    const place = places.find((item) => item.id === id);
-    if (!place) return;
-    const jobsHere = new Set(place.jobs.map((job) => job.id));
-    const extent = fitPlaces(places.filter((item) => item.jobs.some((job) => jobsHere.has(job.id))));
-    setSelected(id);
-    setHovered(undefined);
-    setFocusedJob(undefined);
-    setView(viewport(extent, extent.zoom));
-  }
-
   function activate(group: Cluster) {
-    if (group.members.length === 1) selectPlace(group.members[0].id);
+    if (group.members.length === 1) setSelected(group.members[0].id);
     else {
       const extent = fitPlaces(group.members);
       setHovered(undefined);
@@ -234,7 +233,7 @@ export default function ResearchMap({ jobs, openResearch }: Props) {
               <button key={place.id} className="place-link"
                 onMouseEnter={() => setHovered(place.id)} onMouseLeave={() => setHovered(undefined)}
                 onFocus={() => setHovered(place.id)} onBlur={() => setHovered(undefined)}
-                onClick={() => selectPlace(place.id)}>
+                onClick={() => setSelected(place.id)}>
                 {place.label}<span>{place.jobs.length}</span>
               </button>
             ))}

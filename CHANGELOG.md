@@ -4,6 +4,13 @@
 
 ## Unveröffentlicht
 
+### Navigation, Bedienelemente und Fenstergrössen · 19.12.2026
+
+- Die Kopfzeile bietet einen lokalen Verlauf mit Zurück und Vor. Er führt zu früheren Ansichten, Gemeinden auf der Karte und Ergebnissen. Die Ergebnislisten haben eine eigene Seitennavigation. Gültige, zuvor erreichte Assistentenschritte sind erneut direkt anwählbar.
+- Suche und Statusfilter sind gruppiert. Die Aktionsreihen folgen der Tastaturreihenfolge. Breite Fenster nutzen mehr Platz. Bis 1’120 CSS-Pixel Breite erscheinen die sechs Ergebnisfelder als beschriftete Blöcke.
+- TypeScript, Vite und lokale React-Prüfungen für Navigation, Assistent, Karte und Ergebnisse bestanden. Vite meldet weiterhin die Grösse des separat geladenen Kartenmoduls. Rechnerisch geprüft wurden unter anderem weisse Schrift auf Aktionsblau (5,86:1) und Fokus auf Aktionsblau (3,79:1).
+- Browser-, Tastatur-, Zoom- und Windows-Prüfung offen. Browser und pytest fehlen in dieser Linux-Umgebung. Keine Live-Register- oder Modellabfragen.
+
 ### Lokale Recherchekarte und Logo · 19.12.2026
 
 - Die dritte Ansicht unter «Meine Recherchen» ordnet gespeicherte BFS-Nummern den Gemeindegebieten zu. Sie gruppiert nahe Orte und zeigt gemeinsame Recherchen, Mehrfachbelegungen, Abdeckung und fehlende Zuordnungen. Die lokale API liefert dafür pro Gemeinde Kennung, Name und Kanton.

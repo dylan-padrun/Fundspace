@@ -8,7 +8,9 @@ Starte unter Windows `Starten.bat` und öffne [Fundspace im Browser](http://127.
 
 Du startest auf **Meine Recherchen**. Oben wechselst du zwischen Recherche, KI-Bewertungen, Vereinsprofilen und Einstellungen. Die lokale Konfiguration und die Version findest du am Seitenende. «Zefix-Zugang hinterlegt» sagt aus, dass Zugangsdaten gespeichert sind. Den aktuellen Verbindungsstatus prüfst du in den Einstellungen.
 
-Mit **Neue Recherche** öffnest du den Assistenten. Seine fünf Schritte stehen über der aktuellen Aufgabe. Bereits bearbeitete Schritte erreichst du mit der Maus oder mit Tab und Eingabetaste. Bei langen Auswahllisten erreichst du vor dem ersten Eintrag mit Tab die Schaltfläche «Zum Listenende».
+Mit **Zurück** und **Vor** in der Kopfzeile wechselst du zwischen den zuletzt besuchten Seiten und Ansichten. Bei mittlerer Breite erscheinen die beiden Schaltflächen als Pfeile. Der Verlauf gilt für das geöffnete Fenster bis zum Neuladen. Er merkt sich beispielsweise die gefilterte Übersicht, die auf der Karte gewählte Gemeinde und die Ergebnisseite. Eine neue Seitenwahl ersetzt den bisherigen Vorwärtspfad.
+
+Mit **Neue Recherche** öffnest du den Assistenten. Seine fünf Schritte stehen über der aktuellen Aufgabe. Bereits bearbeitete Schritte erreichst du mit der Maus oder mit Tab und Eingabetaste. Die Schaltflächen unter der Aufgabe führen durch die Schritte. Du kannst auch wieder direkt in bereits erreichte Schritte springen, solange deine Angaben gültig sind. Bei langen Auswahllisten erreichst du vor dem ersten Eintrag mit Tab die Schaltfläche «Zum Listenende».
 
 Über **Meine Recherchen** kommst du zur Übersicht zurück. Hast du bereits Gemeinden ausgewählt, kannst du im selben geöffneten Browserfenster mit **Entwurf fortsetzen** weiterarbeiten. **Auswahl zurücksetzen** öffnet den ersten Schritt mit leerer Auswahl. Erst mit «Recherche starten» wird die Recherche gespeichert.
 
@@ -28,13 +30,15 @@ Fundspace sendet jeweils eine Registeranfrage und wartet vor der nächsten den g
 
 ## Meine Recherchen
 
-Die **Mappen** sind nach Status gruppiert. Laufende Recherchen stehen oben. Die Zahl hinter jedem Status nennt die Anzahl der passenden Mappen. In der **Liste** siehst du den Status pro Zeile. Suche nach Gemeinde oder Datum und Statusfilter bleiben beim Ansichtswechsel erhalten.
+Die **Mappen** sind nach Status gruppiert. Laufende Recherchen stehen oben. Die Zahl hinter jedem Status nennt die Anzahl der passenden Mappen. In der **Liste** siehst du den Status pro Zeile. Suche und Statusfilter stehen zusammen neben oder unter der Ansichtswahl. Sie bleiben beim Ansichtswechsel erhalten. Mit «Filter zurücksetzen» entfernst du beide Einschränkungen.
 
 Klicke auf eine Mappe oder Zeile, um die Recherche zu öffnen. Mit der Tastatur erreichst du sie über Tab und öffnest sie mit der Eingabetaste. Die drei Ebenen im Logo setzen sich beim Öffnen und danach alle zehn Sekunden zusammen. Wenn du in Windows reduzierte Bewegung einstellst und dein Browser diese Einstellung übernimmt, zeigt Fundspace die Ansichten ohne Animationen.
 
 Öffne eine gespeicherte Recherche, um Fortschritt und Status zu prüfen. Die drei Kennzahlen zeigen die ursprüngliche Trefferzahl, die verarbeiteten Registereinträge und die gespeicherten Organisationen. Ein Strich steht für eine fehlende Angabe. Während eines Downloads kann pausiert werden; eine bereits laufende HTTP-Anfrage wird gegebenenfalls erst abgeschlossen. Fortsetzung nach Abbruch oder Neustart nur manuell. Die auftragsbezogene Abrufgeschwindigkeit wird angezeigt; ältere Aufträge ohne Auswahl nutzen 10 Sekunden. Ein gestarteter Worker kann weiterlaufen, solange der lokale Fundspace-Server läuft, auch wenn die Browserseite geschlossen wurde; zum Beenden zuerst pausieren und danach das Server-Konsolenfenster schliessen.
 
 Organisationen manuell ergänzen, wenn sie nicht im Register enthalten sind. Die Herkunft bleibt kenntlich. «Excel herunterladen» exportiert alle gespeicherten Organisationen ohne profilbezogene Bewertungen, unabhängig vom Suchfilter. Fehlende Zwecktexte bleiben leer; Teilbestände werden ausgewiesen.
+
+Recherche und KI-Bewertungen zeigen bis zu 50 Organisationen pro Ergebnisseite. Mit **Zurück** und **Vor** direkt unter den Ergebnissen blätterst du durch die Seiten. Bis 1’120 Pixel verfügbarer Fensterbreite erscheinen die sechs Felder pro Organisation in einzelnen Blöcken. Auch der Browserzoom verändert die verfügbare Breite.
 
 ### Karte
 

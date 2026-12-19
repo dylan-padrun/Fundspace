@@ -70,8 +70,10 @@ export function renderSettingsPage(state: Props) {
           >
             <Field label="Zefix-Benutzername" name="user" required />
             <Field label="Zefix-Passwort" name="password" type="password" required />
-            <button className="primary">Verbinden und Auswahllisten laden</button>
-            {editZefix && <button type="button" onClick={() => setEditZefix(false)}>Abbrechen</button>}
+            <div className="actions">
+              {editZefix && <button type="button" onClick={() => setEditZefix(false)}>Abbrechen</button>}
+              <button className="primary" disabled={busy}>Verbinden und Auswahllisten laden</button>
+            </div>
           </form>
         ) : (
           <div className="toolbar">
@@ -145,7 +147,7 @@ export function renderSettingsPage(state: Props) {
                 ))}
               </select>
             </label>
-            <button
+            <button className="primary"
               disabled={busy || !models.some((m) => m.name === model)}
               onClick={() =>
                 void perform('Modell gespeichert', () =>

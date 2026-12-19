@@ -73,6 +73,7 @@ export function renderAssessmentPage(state: Props) {
               value={jobId}
               onChange={(e) => {
                 setJobId(e.target.value);
+                setResultPage(0);
                 setAssessmentSummary(null);
               }}
             >
@@ -90,6 +91,7 @@ export function renderAssessmentPage(state: Props) {
               value={profileId}
               onChange={(e) => {
                 setProfileId(e.target.value);
+                setResultPage(0);
                 setAssessmentSummary(null);
               }}
             >
@@ -141,32 +143,34 @@ export function renderAssessmentPage(state: Props) {
               `${(assessmentResult.processed || 0) - (assessmentResult.failed || 0)} Bewertungen gespeichert; ${assessmentResult.failed || 0} nicht erfolgreich.`}
           </p>
         )}
-        <button
-          className="primary"
-          disabled={
-            busy ||
-            !jobId ||
-            !profileId ||
-            !assessmentPreview?.to_process ||
-            (provider === 'openai' && !settings?.openai_key_saved) ||
-            assessment.active
-          }
-          onClick={() =>
-            void perform('Bewertung gestartet', () =>
-              request('/assessments', {
-                method: 'POST',
-                body: JSON.stringify({
-                  job_id: jobId,
-                  profile_id: profileId,
-                  mode: filter,
-                  confirmation: assessmentPreview?.confirmation,
+        <div className="actions">
+          <button
+            className="primary"
+            disabled={
+              busy ||
+              !jobId ||
+              !profileId ||
+              !assessmentPreview?.to_process ||
+              (provider === 'openai' && !settings?.openai_key_saved) ||
+              assessment.active
+            }
+            onClick={() =>
+              void perform('Bewertung gestartet', () =>
+                request('/assessments', {
+                  method: 'POST',
+                  body: JSON.stringify({
+                    job_id: jobId,
+                    profile_id: profileId,
+                    mode: filter,
+                    confirmation: assessmentPreview?.confirmation,
+                  }),
                 }),
-              }),
-            )
-          }
-        >
-          {provider === 'openai' ? 'Mit OpenAI bewerten' : 'Lokal bewerten'}
-        </button>
+              )
+            }
+          >
+            {provider === 'openai' ? 'Mit OpenAI bewerten' : 'Lokal bewerten'}
+          </button>
+        </div>
       </Card>
       {jobId && profileId && assessmentSummary && (
         <Card title="Bewertungsübersicht">

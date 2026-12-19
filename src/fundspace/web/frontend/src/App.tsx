@@ -2,7 +2,7 @@ import { useLayoutEffect } from 'react';
 import { useAppState, type AppState } from './useAppState';
 import { Icon } from './Icon';
 import { renderResearchWizard } from './researchWizard';
-import { renderResearchOverview, StartActions } from './researchOverview';
+import { renderResearchOverview } from './researchOverview';
 import { renderResearchDetail } from './researchDetail';
 import { renderAssessmentPage } from './assessmentPage';
 import { renderProfilesPage } from './profilesPage';
@@ -43,12 +43,14 @@ function Navigation({ state }: { state: AppState }) {
           </button>
         ))}
       </nav>
-      {page === 'Meine Recherchen' && state.jobs.length > 0 && <StartActions {...state} />}
-      {(page === 'Neue Recherche' || page === 'Recherche') && (
-        <button className="link" onClick={() => navigate('Meine Recherchen')}>
-          <Icon name="back" size={17} /> Meine Recherchen
+      <div className="history" role="group" aria-label="Seitenverlauf">
+        <button disabled={!state.canBack} onClick={state.goBack} aria-label="Seite zurück" title="Seite zurück">
+          <Icon name="back" /> <span>Zurück</span>
         </button>
-      )}
+        <button disabled={!state.canForward} onClick={state.goForward} aria-label="Seite vor" title="Seite vor">
+          <span>Vor</span> <Icon name="arrow" />
+        </button>
+      </div>
     </header>
   );
 }
@@ -101,6 +103,11 @@ export function App() {
       <Navigation state={state} />
       <main className={wizard ? 'wizard' : undefined}>
         <div className="notice" role="status">{notice}</div>
+        {(detail || wizard) && (
+          <button className="link overview-link" onClick={() => state.navigate('Meine Recherchen')}>
+            <Icon name="collection" size={18} /> Meine Recherchen
+          </button>
+        )}
         {page !== 'Meine Recherchen' && (!wizard || !state.catalogs?.ready) && (
           <h1>{detail && chosenJob ? chosenJob.title : page}</h1>
         )}

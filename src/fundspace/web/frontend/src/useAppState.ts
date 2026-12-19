@@ -17,7 +17,9 @@ export function useAppState() {
   const [catalogs, setCatalogs] = useState<Catalogs | null>(null),
     [jobs, setJobs] = useState<Research[]>([]),
     [profiles, setProfiles] = useState<Profile[]>([]);
-  const [researchView, setResearchView] = useState<'gallery' | 'list' | 'map'>('gallery');
+  const [researchView, changeView] = useState<'gallery' | 'list' | 'map'>('gallery');
+  const [mapPlace, setMapPlace] = useState<number>();
+  const [coverage, setCoverage] = useState(false);
   const [researchesLoaded, setResearchesLoaded] = useState(false);
   const [jobId, setJobId] = useState(''),
     [profileId, setProfileId] = useState(''),
@@ -30,7 +32,8 @@ export function useAppState() {
     [townQuery, setTownQuery] = useState(''),
     [formQuery, setFormQuery] = useState(''),
     [assessmentSummary, setAssessmentSummary] = useState<AssessmentSummary | null>(null);
-  const [step, setStep] = useState(0),
+  const [step, changeStep] = useState(0),
+    [reachedStep, setReachedStep] = useState(0),
     [townIds, setTownIds] = useState<number[]>([]),
     [formIds, setFormIds] = useState<string[]>([]),
     [count, setCount] = useState<number | null>(null),
@@ -59,9 +62,6 @@ export function useAppState() {
     setResultMeta({ total: 0, visible: 0 });
     setAssessmentSummary(null);
   }, [jobId, profileId, page, search, resultPage]);
-  useEffect(() => {
-    setResultPage(0);
-  }, [jobId, profileId, page, search]);
   useEffect(() => {
     let current = true;
     async function load() {
@@ -170,20 +170,94 @@ export function useAppState() {
       setBusy(false);
     }
   };
-  const navigate = (target: string) => {
-    if (target === 'Recherche') target = researchTab;
+  // Keep only navigation context in memory. The wizard always uses the live draft.
+  const current = {
+    page, researchView, researchQuery, statusFilter, mapPlace, coverage,
+    jobId, profileId, filter, query, resultPage,
+  };
+  type Visit = typeof current;
+  const [past, setPast] = useState<Visit[]>([]);
+  const [future, setFuture] = useState<Visit[]>([]);
+
+  function show(target: string) {
     if (target === 'Meine Recherchen' || target === 'Neue Recherche') setResearchTab(target);
+    if (target === 'Recherche') setResearchTab('Meine Recherchen');
     setPage(target);
     setNotice('');
-  };
-  function openResearch(id: string) {
-    setJobId(id);
-    setResearchTab('Meine Recherchen');
-    setPage('Recherche');
     setManual(false);
-    setQuery('');
-    setNotice('');
   }
+
+  function remember() {
+    setPast((visits) => [...visits, current]);
+    setFuture([]);
+  }
+
+  function navigate(target: string) {
+    const destination = target === 'Recherche' ? researchTab : target;
+    if (destination === page) return;
+    remember();
+    setResultPage(0);
+    show(destination);
+  }
+
+  function setResearchView(next: Visit['researchView']) {
+    if (next === researchView) return;
+    remember();
+    changeView(next);
+  }
+
+  function selectMapPlace(id?: number) {
+    if (mapPlace === id) return;
+    remember();
+    setMapPlace(id);
+  }
+
+  function openResearch(id: string) {
+    if (page === 'Neue Recherche') {
+      // Starting finishes the draft. Back should open the overview, never the start form.
+      setPast((visits) => visits.filter((visit) => visit.page !== 'Neue Recherche'));
+      setFuture([]);
+    } else {
+      remember();
+    }
+    setJobId(id);
+    setResultPage(0);
+    setQuery('');
+    show('Recherche');
+  }
+
+  function travel(back: boolean) {
+    const from = back ? past : future;
+    const visit = from.at(-1);
+    if (!visit || busy) return;
+    const pop = back ? setPast : setFuture;
+    const push = back ? setFuture : setPast;
+    pop(from.slice(0, -1));
+    push((visits) => [...visits, current]);
+    if (visit.page === 'Meine Recherchen') {
+      changeView(visit.researchView);
+      setMapPlace(visit.mapPlace);
+      setCoverage(visit.coverage);
+      setResearchQuery(visit.researchQuery);
+      setStatusFilter(visit.statusFilter);
+    }
+    if (visit.page === 'Recherche' || visit.page === 'KI-Bewertungen') {
+      setJobId(visit.jobId);
+      setResultPage(visit.resultPage);
+      if (visit.page === 'Recherche') setQuery(visit.query);
+      else {
+        setProfileId(visit.profileId);
+        setFilter(visit.filter);
+      }
+    }
+    show(visit.page);
+  }
+
+  function setStep(next: number) {
+    changeStep(next);
+    setReachedStep((reached) => Math.max(reached, next));
+  }
+
   function resetSearchSelection() {
     setTownIds([]);
     setFormIds([]);
@@ -191,7 +265,8 @@ export function useAppState() {
     setFormQuery('');
     setCount(null);
     setConfirmation('');
-    setStep(0);
+    changeStep(0);
+    setReachedStep(0);
   }
 
   return {
@@ -216,6 +291,10 @@ export function useAppState() {
     model,
     models,
     navigate,
+    canBack: past.length > 0 && !busy,
+    canForward: future.length > 0 && !busy,
+    goBack: () => travel(true),
+    goForward: () => travel(false),
     notice,
     openAICheck,
     openResearch,
@@ -250,14 +329,26 @@ export function useAppState() {
     setOpenAICheck,
     setProfileId,
     setQuery,
-    setResearchQuery,
+    mapPlace,
+    selectMapPlace,
+    coverage,
+    setCoverage,
+    setResearchQuery: (value: string) => {
+      setResearchQuery(value);
+      setMapPlace(undefined);
+    },
     setResearchView,
     setResultPage,
     allEntries,
     setAllEntries,
     setSpeed,
-    setStatusFilter,
+    setStatusFilter: (value: string) => {
+      setStatusFilter(value);
+      setMapPlace(undefined);
+    },
     setStep,
+    reachedStep,
+    setReachedStep,
     setTownIds,
     setTownQuery,
     settings,
