@@ -69,6 +69,9 @@ def test_create_research_checks_catalog_and_starts_manually(local_api, monkeypat
     summary = client.get("/api/researches").json()[0]
     assert summary["title"] == "Thun"
     assert summary["towns"] == towns
+    assert summary["forms"] == forms
+    assert summary["interval_seconds"] == 10
+    assert summary["all_forms"] is False
     assert summary["estimated_total"] == 7
     assert summary["limit"] == 5
     stale = {**body, "confirmation":"d" * 32}
@@ -213,3 +216,26 @@ def test_partial_flag_matches_download(local_api, status):
     assert client.get(f"/api/researches/{path.name}/results").json()["partial"]
     download = client.get(f"/api/researches/{path.name}/export")
     assert "_Teilstand.xlsx" in download.headers["content-disposition"]
+
+
+def test_research_archive_round_trip(local_api):
+    client, _ = local_api
+    job_id = "a" * 32
+    store = core.store()
+    store.create_research(job_id, {"towns": [], "limit": 3}, {"status": "Limit erreicht", "records": {}})
+    pending_id = "b" * 32
+    store.create_research(pending_id, {"towns": []}, {"status": "Pausiert", "records": {}})
+    endpoint = f"/api/researches/{job_id}/archive"
+
+    assert client.post(endpoint, json={"archived": "true"}).status_code == 422
+    assert client.post(f"/api/researches/{pending_id}/archive", json={"archived": True}).status_code == 409
+    assert client.post(endpoint, json={"archived": True}).json() == {"archived": True}
+    archived = next(row for row in client.get("/api/researches").json() if row["id"] == job_id)
+    assert archived["archived"] is True
+    assert archived["interval_seconds"] == 10
+    assert archived["status"] == "Downloadlimit erreicht"
+    assert client.get(f"/api/researches/{job_id}").json()["parameters"]["limit"] == 3
+
+    assert client.post(endpoint, json={"archived": False}).json() == {"archived": False}
+    restored = next(row for row in client.get("/api/researches").json() if row["id"] == job_id)
+    assert restored["archived"] is False

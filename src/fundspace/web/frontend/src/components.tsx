@@ -1,5 +1,5 @@
 import { Icon, type IconName } from './Icon';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import type { ReactNode } from 'react';
 import type { Result } from './api';
 
@@ -31,9 +31,28 @@ export function Card({ title, icon, children }: { title: string; icon?: IconName
   );
 }
 
-const columns = ['Organisation', 'Rechtsform / Typ', 'Ort', 'Zweck / Tätigkeit', 'Bewertung', 'Begründung'];
+const purposeColumn = 'Zweck / Tätigkeit';
+const researchColumns = ['Organisation', 'Rechtsform / Typ', 'Ort', purposeColumn];
+const assessmentColumns = [...researchColumns, 'Bewertung', 'Begründung'];
 
-export const Grid = memo(function Grid({ rows }: { rows: Result[] }) {
+function Purpose({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  if (!text || text.length <= 180) return text || '–';
+  const prefix = text.slice(0, 180);
+  const boundary = prefix.lastIndexOf(' ');
+  const preview = boundary > 120 ? prefix.slice(0, boundary) : prefix;
+  return (
+    <>
+      {expanded ? text : preview + '…'}
+      <button className="link purpose-toggle" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+        {expanded ? 'Weniger anzeigen' : 'Mehr anzeigen'}
+      </button>
+    </>
+  );
+}
+
+export const Grid = memo(function Grid({ rows, research = false }: { rows: Result[]; research?: boolean }) {
+  const columns = research ? researchColumns : assessmentColumns;
   return (
     <div className="scroll" tabIndex={0} role="region" aria-label="Ergebnistabelle">
       <table>
@@ -46,7 +65,7 @@ export const Grid = memo(function Grid({ rows }: { rows: Result[] }) {
               {columns.map((column) => (
                 <td key={column}>
                   <span className="cell-label" aria-hidden="true">{column}</span>
-                  {row[column]}
+                  {research && column === purposeColumn ? <Purpose text={row[column]} /> : row[column]}
                 </td>
               ))}
             </tr>
@@ -95,11 +114,15 @@ const tones: Record<string, string> = {
   Pausiert: 'paused',
   Unterbrochen: 'paused',
   'Pause angefordert': 'paused',
-  'Downloadlimit erreicht': 'paused',
+  'Downloadlimit erreicht': 'done',
   'Sicherung prüfen': 'error',
   Fehler: 'error',
 };
 
+export function researchStatusLabel(value: string) {
+  return value === 'Abgeschlossen' || value === 'Downloadlimit erreicht' ? 'Erledigt' : value;
+}
+
 export function Status({ value }: { value: string }) {
-  return <span className="status" data-tone={tones[value]}>{value}</span>;
+  return <span className="status" data-tone={tones[value]}>{researchStatusLabel(value)}</span>;
 }

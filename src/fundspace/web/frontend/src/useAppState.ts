@@ -17,7 +17,10 @@ export function useAppState() {
   const [catalogs, setCatalogs] = useState<Catalogs | null>(null),
     [jobs, setJobs] = useState<Research[]>([]),
     [profiles, setProfiles] = useState<Profile[]>([]);
-  const [researchView, changeView] = useState<'gallery' | 'list' | 'map'>('gallery');
+  const [researchView, changeView] = useState<'list' | 'map'>('list');
+  const [archiveOpen, setArchiveOpen] = useState(false);
+  const [listSort, setListSort] = useState('newest');
+  const [listPage, setListPage] = useState(0);
   const [mapPlace, setMapPlace] = useState<number>();
   const [coverage, setCoverage] = useState(false);
   const [researchesLoaded, setResearchesLoaded] = useState(false);
@@ -172,7 +175,7 @@ export function useAppState() {
   };
   // Keep only navigation context in memory. The wizard always uses the live draft.
   const current = {
-    page, researchView, researchQuery, statusFilter, mapPlace, coverage,
+    page, researchView, researchQuery, statusFilter, mapPlace, coverage, archiveOpen, listSort, listPage,
     jobId, profileId, filter, query, resultPage,
   };
   type Visit = typeof current;
@@ -214,6 +217,8 @@ export function useAppState() {
 
   function openResearch(id: string) {
     if (page === 'Neue Recherche') {
+      setArchiveOpen(false);
+      setListPage(0);
       // Starting finishes the draft. Back should open the overview, never the start form.
       setPast((visits) => visits.filter((visit) => visit.page !== 'Neue Recherche'));
       setFuture([]);
@@ -236,6 +241,9 @@ export function useAppState() {
     push((visits) => [...visits, current]);
     if (visit.page === 'Meine Recherchen') {
       changeView(visit.researchView);
+      setArchiveOpen(visit.archiveOpen);
+      setListSort(visit.listSort);
+      setListPage(visit.listPage);
       setMapPlace(visit.mapPlace);
       setCoverage(visit.coverage);
       setResearchQuery(visit.researchQuery);
@@ -269,7 +277,41 @@ export function useAppState() {
     setReachedStep(0);
   }
 
+  function switchArchive() {
+    remember();
+    setArchiveOpen(!archiveOpen);
+    setMapPlace(undefined);
+    setStatusFilter('Alle Status');
+    setResearchQuery('');
+    setListPage(0);
+  }
+
+  async function moveResearch() {
+    if (!chosenJob) return;
+    const archived = !chosenJob.archived;
+    const message = archived ? 'Recherche archiviert.' : 'Recherche wiederhergestellt.';
+    const result = await perform(message,
+      () => request('/researches/' + chosenJob.id + '/archive', {
+        method: 'POST', body: JSON.stringify({ archived }),
+      }));
+    if (result?.archived === archived) {
+      setJobs((previous) => previous.map((job) => job.id === chosenJob.id ? { ...job, archived } : job));
+      navigate('Meine Recherchen');
+      setNotice(message);
+    }
+  }
+
   return {
+    archiveOpen,
+    switchArchive,
+    listPage,
+    setListPage,
+    listSort,
+    setListSort: (value: string) => {
+      setListSort(value);
+      setListPage(0);
+    },
+    moveResearch,
     assessment,
     assessmentPreview,
     assessmentSummary,
@@ -335,6 +377,7 @@ export function useAppState() {
     setCoverage,
     setResearchQuery: (value: string) => {
       setResearchQuery(value);
+      setListPage(0);
       setMapPlace(undefined);
     },
     setResearchView,
@@ -344,6 +387,7 @@ export function useAppState() {
     setSpeed,
     setStatusFilter: (value: string) => {
       setStatusFilter(value);
+      setListPage(0);
       setMapPlace(undefined);
     },
     setStep,

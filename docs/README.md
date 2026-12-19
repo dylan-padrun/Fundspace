@@ -30,19 +30,27 @@ Fundspace sendet jeweils eine Registeranfrage und wartet vor der nächsten den g
 
 ## Meine Recherchen
 
-Die **Mappen** sind nach Status gruppiert. Laufende Recherchen stehen oben. Die Zahl hinter jedem Status nennt die Anzahl der passenden Mappen. In der **Liste** siehst du den Status pro Zeile. Suche und Statusfilter stehen zusammen neben oder unter der Ansichtswahl. Sie bleiben beim Ansichtswechsel erhalten. Mit «Filter zurücksetzen» entfernst du beide Einschränkungen.
+In der **Liste** siehst du pro Recherche das Gebiet und die Rechtsformen, den Erstellzeitpunkt, den Abrufstatus und die Anzahl gespeicherter Organisationen. Laufende, pausierte und unterbrochene Abrufe stehen oben. Sortiere nach Datum oder Gemeinde und blättere durch bis zu 25 Recherchen pro Seite. Klicke auf eine Zeile oder wähle sie mit Tab und Eingabetaste, um die Recherche direkt zu öffnen.
 
-Klicke auf eine Mappe oder Zeile, um die Recherche zu öffnen. Mit der Tastatur erreichst du sie über Tab und öffnest sie mit der Eingabetaste. Die drei Ebenen im Logo setzen sich beim Öffnen und danach alle zehn Sekunden zusammen. Wenn du in Windows reduzierte Bewegung einstellst und dein Browser diese Einstellung übernimmt, zeigt Fundspace die Ansichten ohne Animationen.
+Lange Gemeindeauswahlen erscheinen verkürzt, bei mehreren Kantonen beispielsweise als «47 Gemeinden · 3 Kantone». Die Suche berücksichtigt alle gespeicherten Gemeinden, Kantone, Rechtsformen und das Datum. Mit dem Statusfilter kannst du zum Beispiel nur erledigte Recherchen anzeigen. Mit **Meine Recherchen** kommst du zur bisherigen Übersicht zurück.
 
-Öffne eine gespeicherte Recherche, um Fortschritt und Status zu prüfen. Die drei Kennzahlen zeigen die ursprüngliche Trefferzahl, die verarbeiteten Registereinträge und die gespeicherten Organisationen. Ein Strich steht für eine fehlende Angabe. Während eines Downloads kann pausiert werden; eine bereits laufende HTTP-Anfrage wird gegebenenfalls erst abgeschlossen. Fortsetzung nach Abbruch oder Neustart nur manuell. Die auftragsbezogene Abrufgeschwindigkeit wird angezeigt; ältere Aufträge ohne Auswahl nutzen 10 Sekunden. Ein gestarteter Worker kann weiterlaufen, solange der lokale Fundspace-Server läuft, auch wenn die Browserseite geschlossen wurde; zum Beenden zuerst pausieren und danach das Server-Konsolenfenster schliessen.
+### Geöffnete Recherche
 
-Organisationen manuell ergänzen, wenn sie nicht im Register enthalten sind. Die Herkunft bleibt kenntlich. «Excel herunterladen» exportiert alle gespeicherten Organisationen ohne profilbezogene Bewertungen, unabhängig vom Suchfilter. Fehlende Zwecktexte bleiben leer; Teilbestände werden ausgewiesen.
+Die Ergebnisliste zeigt Organisation, Rechtsform / Typ, Ort und Zweck / Tätigkeit. Mit **Mehr anzeigen** liest du einen langen Zweck vollständig. Das Suchfeld filtert nach Organisationsnamen. **Excel herunterladen** enthält alle gespeicherten Organisationen mit dem vollständigen Zweck und den sechs Exportspalten, unabhängig von der Suche. Für die profilbezogene Bewertung wechselst du mit **KI-Bewertung** zur Auswahl von Profil, Umfang und Modell.
 
-Recherche und KI-Bewertungen zeigen bis zu 50 Organisationen pro Ergebnisseite. Mit **Zurück** und **Vor** direkt unter den Ergebnissen blätterst du durch die Seiten. Bis 1’120 Pixel verfügbarer Fensterbreite erscheinen die sechs Felder pro Organisation in einzelnen Blöcken. Auch der Browserzoom verändert die verfügbare Breite.
+- **Läuft** zeigt den Fortschritt und die Wartezeit an. **Abruf pausieren** kann eine bereits laufende Anfrage noch abschliessen lassen. Das Schliessen des Browserfensters allein beendet den Abruf nicht.
+- **Pausiert** oder **Unterbrochen** kannst du mit **Abruf fortsetzen** manuell weiterführen. Beachte angezeigte Fehler und Wartezeiten. Auch nach einem Neustart ist eine manuelle Fortsetzung erforderlich.
+- **Erledigt** bedeutet, dass der Abruf regulär beendet wurde. Bei erreichtem Umfang können weitere Registertreffer vorhanden sein. **Teilstand als Excel** exportiert den aktuell gespeicherten, möglicherweise unvollständigen Bestand.
+
+Öffne **Suchkriterien und Abrufdetails**, um alle gewählten Gemeinden und Rechtsformen, die ursprüngliche Trefferzahl, den gewählten Umfang, die verarbeiteten Einträge und die gespeicherten Organisationen zu sehen. Bei mehreren Gemeinden kannst du darin gezielt nach einem Namen oder Kanton suchen. Ältere Aufträge ohne eigene Einstellung verwenden 10 Sekunden Abrufabstand.
+
+Unter **Weitere Aktionen** kannst du Organisationen mit Quellenangabe ergänzen oder eine erledigte Recherche bzw. manuelle Liste **archivieren**. Zum Wiederherstellen öffnest du **Archiv**, wählst die Recherche und klickst auf **Wiederherstellen**. Ergebnisse und Bewertungen bleiben erhalten. Während eines Registerabrufs oder KI-Laufs sind Änderungen am Archiv gesperrt.
+
+Recherche und KI-Bewertungen zeigen bis zu 50 Organisationen pro Ergebnisseite. Mit **Zurück** und **Vor** unter den Ergebnissen wechselst du die Seite. In schmalen Fenstern erscheinen die Felder pro Organisation als beschriftete Blöcke.
 
 ### Karte
 
-Wähle unter **Meine Recherchen** neben Mappen und Liste die **Karte**. Suche und Statusfilter gelten auch hier. Bei einer Recherche über mehrere Gemeinden erscheint jeder gewählte Ort. Die Markierungen liegen innerhalb der vereinfachten Gemeindegebiete und zeigen keine Adressen.
+Wähle unter **Meine Recherchen** neben der Liste die **Karte**. Suche und Statusfilter gelten auch hier. Bei einer Recherche über mehrere Gemeinden erscheint jeder gewählte Ort. Die Markierungen liegen innerhalb der vereinfachten Gemeindegebiete und zeigen keine Adressen.
 
 - **Runder Punkt** – Wähle eine Gemeinde auf der Karte oder in der Ortsliste. Die zugehörigen Recherchen erscheinen mit Datum, Status und Anzahl der Organisationen der gesamten Recherche. Ein geteilter Ring mit Zahl steht für mehrere Recherchen im selben Ort. Öffne eine Recherche über ihren Eintrag.
 - **Eckige Zahl** – Mehrere nahe Gemeinden sind gruppiert. Wähle die Gruppe zum Vergrössern. Verschiebe die Karte mit der Maus oder den Pfeiltasten und zoome mit Plus und Minus. «Ganze Schweiz» setzt den Ausschnitt zurück.

@@ -1,3 +1,4 @@
+import { areaLabel, formSummary } from './researchLabels';
 import { memo, useEffect, useRef, useState } from 'react';
 import './map.css';
 import type { Research } from './api';
@@ -219,7 +220,8 @@ export default function ResearchMap({ jobs, openResearch, selected, setSelected,
               <button className="map-job" key={job.id} onClick={() => openResearch(job.id)}
                 onMouseEnter={() => setFocusedJob(job.id)} onMouseLeave={() => setFocusedJob(undefined)}
                 onFocus={() => setFocusedJob(job.id)} onBlur={() => setFocusedJob(undefined)}>
-                <b><svg width="16" height="16" aria-hidden="true"><circle cx="7" cy="8" r="6" fill={jobColor(job)} /></svg> {job.title}</b>
+                <b><svg width="16" height="16" aria-hidden="true"><circle cx="7" cy="8" r="6" fill={jobColor(job)} /></svg> {areaLabel(job)}</b>
+                <span>{formSummary(job)}</span>
                 {job.date} · {job.saved} {job.saved === 1 ? 'Organisation' : 'Organisationen'}
                 <Status value={job.status} />
                 {job.partial && <span>Teilstand</span>}
@@ -244,7 +246,7 @@ export default function ResearchMap({ jobs, openResearch, selected, setSelected,
             <summary>Ohne Zuordnung · {unplaced.length}</summary>
             {unplaced.map(({ job, names }) => (
               <button className="map-job" key={job.id} onClick={() => openResearch(job.id)}>
-                {job.title} · {job.date}
+                {areaLabel(job)} · {job.date}
                 <span>{names.join(', ') || 'Keine Gemeinde gespeichert'}</span>
               </button>
             ))}

@@ -359,6 +359,19 @@ class SQLiteStore:
             if row is None: raise KeyError(research_id)
             return decode(row[0])
 
+    def set_research_archived(self, research_id, archived):
+        with self.transaction(write=True) as conn:
+            row = conn.execute('SELECT parameters FROM researches WHERE id=?', (research_id,)).fetchone()
+            if row is None:
+                raise KeyError(research_id)
+            parameters = decode(row[0])
+            if archived:
+                parameters['archived'] = True
+            else:
+                parameters.pop('archived', None)
+            conn.execute('UPDATE researches SET parameters=? WHERE id=?',
+                         (encode(parameters), research_id))
+
     def created_at(self, research_id):
         with self.transaction() as conn:
             row=conn.execute('SELECT created_at FROM researches WHERE id=?',(research_id,)).fetchone()

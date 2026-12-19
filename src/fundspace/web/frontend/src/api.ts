@@ -1,8 +1,13 @@
 export type Research = {
   id: string;
   towns?: Array<{ bfsId: number | string | null; name: string; canton?: string | null }>;
+  forms?: Array<{ uid: string; name?: { de?: string; fr?: string; it?: string } }>;
   title: string;
   date: string;
+  archived?: boolean;
+  all_forms?: boolean;
+  interval_seconds?: number;
+  created_at?: string;
   status: string;
   saved: number;
   partial: boolean;
@@ -51,6 +56,9 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     },
   });
   if (!response.ok) {
+    if (response.status === 405 && /^\/researches\/[^/]+\/archive$/.test(path)) {
+      throw new Error('Der laufende Fundspace-Server unterstützt die Archivfunktion nicht. Beende Fundspace und starte es aus dem aktualisierten Ordner neu.');
+    }
     const data = await response.json().catch(() => ({}));
     throw new Error(data.detail || 'Die Anfrage konnte nicht abgeschlossen werden.');
   }

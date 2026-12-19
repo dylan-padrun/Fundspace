@@ -184,7 +184,10 @@ def _summaries():
             towns = [{"bfsId": town.get("bfsId"), "name": town["name"], "canton": town.get("canton")}
                      for town in params.get("towns", [])]
             rows.append({"id": path.name, "title": title, "date": date, "status": status,
-                         "towns": towns,
+                         "towns": towns, "forms": params.get("forms", []), "archived": params.get("archived") is True,
+                         "created_at": params.get("created_at") or created,
+                         "all_forms": bool(params.get("all_forms")),
+                         "interval_seconds": request_control.interval(params.get("request_config", request_control.DEFAULT)),
                          "saved": count, "partial": core.is_partial(state, params),
                          "processed": state.get("processed", 0), "limit": params.get("limit"),
                          "estimated_total": params.get("estimated_total"),
@@ -363,6 +366,23 @@ def get_research(job_id: str):
                     "error": importer.safe_error(state.get("error")) if state.get("error") else None}
         return {"id": job_id, "parameters": params, "progress": progress, "status": status,
                 "active": active, "worker_error": _WORKER.get("error") if active else None}
+    except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
+        raise _safe_error(exc)
+
+
+@app.post("/api/researches/{job_id}/archive")
+@_exclusive_start
+def archive_research(job_id: str, payload: dict):
+    path = _job_path(job_id)
+    archived = payload.get("archived")
+    if type(archived) is not bool:
+        raise HTTPException(422, "Ungültiger Archivstatus.")
+    try:
+        params, state, _, _, _ = core.research_overview(path)
+        if archived and not (params.get("manual") or state["status"] in {"Abgeschlossen", "Limit erreicht"}):
+            raise HTTPException(409, "Nur erledigte Recherchen und manuelle Listen können archiviert werden.")
+        core.store().set_research_archived(job_id, archived)
+        return {"archived": archived}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
         raise _safe_error(exc)
 

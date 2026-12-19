@@ -2,8 +2,8 @@ import { useLayoutEffect } from 'react';
 import { useAppState, type AppState } from './useAppState';
 import { Icon } from './Icon';
 import { renderResearchWizard } from './researchWizard';
-import { renderResearchOverview } from './researchOverview';
-import { renderResearchDetail } from './researchDetail';
+import { ResearchOverview } from './researchOverview';
+import { ResearchDetail } from './researchDetail';
 import { renderAssessmentPage } from './assessmentPage';
 import { renderProfilesPage } from './profilesPage';
 import { renderSettingsPage } from './settingsPage';
@@ -73,7 +73,7 @@ function PageBody({ state }: { state: AppState }) {
     case 'Neue Recherche':
       return renderResearchWizard(state);
     case 'Recherche':
-      return renderResearchDetail(state);
+      return <ResearchDetail key={state.jobId} {...state} />;
     case 'KI-Bewertungen':
       return renderAssessmentPage(state);
     case 'Vereinsprofile':
@@ -81,13 +81,13 @@ function PageBody({ state }: { state: AppState }) {
     case 'Einstellungen':
       return renderSettingsPage(state);
     default:
-      return renderResearchOverview(state);
+      return <ResearchOverview {...state} />;
   }
 }
 
 export function App() {
   const state = useAppState();
-  const { notice, page, provider, settings, chosenJob, step } = state;
+  const { notice, page, provider, settings, step } = state;
   const wizard = page === 'Neue Recherche';
   const detail = page === 'Recherche';
 
@@ -98,6 +98,10 @@ export function App() {
     }
   }, [page, step, wizard]);
 
+  useLayoutEffect(() => {
+    if (detail) document.querySelector<HTMLElement>('.research-heading h1')?.focus({ preventScroll: true });
+  }, [detail, state.chosenJob?.id]);
+
   return (
     <>
       <Navigation state={state} />
@@ -105,11 +109,11 @@ export function App() {
         <div className="notice" role="status">{notice}</div>
         {(detail || wizard) && (
           <button className="link overview-link" onClick={() => state.navigate('Meine Recherchen')}>
-            <Icon name="collection" size={18} /> Meine Recherchen
+            <Icon name="back" size={18} /> {state.archiveOpen ? 'Archiv' : 'Meine Recherchen'}
           </button>
         )}
-        {page !== 'Meine Recherchen' && (!wizard || !state.catalogs?.ready) && (
-          <h1>{detail && chosenJob ? chosenJob.title : page}</h1>
+        {page !== 'Meine Recherchen' && !detail && (!wizard || !state.catalogs?.ready) && (
+          <h1>{page}</h1>
         )}
         <PageBody state={state} />
       </main>

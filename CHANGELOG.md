@@ -4,6 +4,22 @@
 
 ## Unveröffentlicht
 
+### Kompakte Rechercheliste und direkte Ergebnisansicht · 19.12.2026
+
+- Eine Tabellenzeile öffnet direkt die Organisationen. Die Suche findet auch Gemeinden und Rechtsformen, die in der Übersicht nur zusammengefasst erscheinen. Seitenverlauf, Sortierung, Archiv und Seitennummer bleiben beim Zurückgehen erhalten.
+- Suchkriterien und Abrufdetails lassen sich aufklappen. Die Hauptaktion richtet sich nach dem Abrufstatus. Unter «Weitere Aktionen» stehen unter anderem manuelle Ergänzungen und Archivieren zur Verfügung.
+- Die Recherche zeigt vier Ergebnisfelder und kürzt lange Zwecktexte nur in der Ansicht. KI-Bewertungen und Excel behalten ihre sechs Spalten.
+- Offline bestanden sind TypeScript, Vite, fünf React-Tests mit synthetischen Daten, zusätzliche Karten- und Verlaufsprüfungen sowie ein direkter Test der Python-Funktionen mit temporärer SQLite-Datenbank und Excel-Export. Vite meldet die Grösse des separaten Kartenmoduls. Die React-Tests laufen im Frontend mit `node --test research.test.mjs`.
+- In der Linux-Umgebung fehlen pytest, Playwright und ein Browser. Die vollständige Python-Suite, der FastAPI-HTTP-Test, visuelle Browser-, Tastatur-, Zoom- und Windows-Prüfungen stehen aus. Keine Live-Register- oder Modellabfragen.
+
+### Rechercheliste und Archiv · 19.12.2026
+
+- Das Recherchejournal ist die Standardansicht. Es gruppiert laufende und pausierte Recherchen sowie den Monatsverlauf und zeigt die ausgewählte Recherche in einer Vorschau. Sortierung, Karte und 25 Recherchen pro Seite bleiben verfügbar.
+- Bei HTTP 405 erklärt die Archivaktion, dass die laufende Serverversion die Funktion nicht unterstützt. Die Auslieferung umfasst den passenden Archivendpunkt und Frontend-Build.
+- Erledigte Recherchen und manuelle Listen können archiviert und wiederhergestellt werden. Der Archivstatus wird in SQLite gespeichert.
+- Regulär beendete Abrufe heissen «Erledigt». Beim Erreichen des gewählten Umfangs erklärt ein Hinweis den Teilstand.
+- TypeScript, Vite-Build und ein direkter SQLite-Test für Archivierung und Wiederherstellung bestanden. Die pytest-Suite konnte ohne installiertes pytest nicht ausgeführt werden. Browser- und Windows-Abnahme offen.
+
 ### Navigation, Bedienelemente und Fenstergrössen · 19.12.2026
 
 - Die Kopfzeile bietet einen lokalen Verlauf mit Zurück und Vor. Er führt zu früheren Ansichten, Gemeinden auf der Karte und Ergebnissen. Die Ergebnislisten haben eine eigene Seitennavigation. Gültige, zuvor erreichte Assistentenschritte sind erneut direkt anwählbar.
