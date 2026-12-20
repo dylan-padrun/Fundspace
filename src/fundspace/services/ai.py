@@ -35,10 +35,10 @@ SYSTEM = '\n'.join((PROMPT_CONTEXT, GEOGRAPHY, THREE_CATEGORIES, OUTPUT))
 def pdf_text(data):
     reader = PdfReader(BytesIO(data))
     if reader.is_encrypted:
-        raise ValueError('Geschütztes PDF ist nicht verwendbar.')
+        raise AIError('Das PDF ist passwortgeschützt. Lade eine ungeschützte Fassung hoch.')
     text = '\n'.join(p.extract_text() or '' for p in reader.pages)
     if not text.strip():
-        raise ValueError('PDF enthält keinen lesbaren Text.')
+        raise AIError('Das PDF enthält keinen lesbaren Text. Lade eine Version mit kopierbarem Text hoch.')
     return text
 
 
@@ -149,7 +149,7 @@ def validate_profile_text(text):
     if not isinstance(text,str) or not text.strip():
         raise AIError('Das Vereinsprofil enthält keinen lesbaren Text.')
     if len(json.dumps({'verein':text},ensure_ascii=False))>16000:
-        raise AIError('Vereinsprofil zu lang. Bitte ein kürzeres Profil verwenden.')
+        raise AIError('Dieses PDF ist für die KI-Bewertung zu lang. Bitte lade eine kürzere Fassung hoch.')
 
 
 def _local_decision(fields, text, payload):

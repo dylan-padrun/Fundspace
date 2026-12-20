@@ -114,9 +114,9 @@ def _job_path(job_id: str) -> Path:
     return path
 
 
-def _safe_error(exc: Exception) -> HTTPException:
+def _safe_error(exc: Exception, action: str) -> HTTPException:
     from fundspace.services.user_messages import explain
-    return HTTPException(400, explain(exc, "start"))
+    return HTTPException(400, explain(exc, action))
 
 
 def _selection_signature(towns, forms, config):
@@ -148,7 +148,7 @@ def _exclusive_start(action):
         with _WORKER_LOCK:
             thread = _WORKER.get("thread")
             if thread and thread.is_alive():
-                raise HTTPException(409, "Pausiere oder beende zuerst den Registerdownload.")
+                raise HTTPException(409, "Pausiere oder beende zuerst den Registerabruf.")
             if _AI_WORKER_LOCK.locked():
                 raise HTTPException(409, "Bitte warte, bis die KI-Bewertung beendet ist.")
             return action(*args, **kwargs)
@@ -211,7 +211,7 @@ def get_catalogs():
         data = core.load(core.ROOT / "catalogs.json", {})
         return {"ready": bool(data.get("towns") and data.get("forms")), "catalogs": data}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "catalogs")
 
 
 @app.get("/api/settings")
@@ -228,7 +228,7 @@ def get_settings():
                 "openai_key_saved": key_saved, "credential_error": credential_error,
                 "data_folder": str(core.ROOT)}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "settings")
 
 
 @app.get("/api/models")
@@ -242,10 +242,9 @@ def get_models():
 @app.get("/api/profiles")
 def get_profiles():
     try:
-        return [{"id": p["id"], "name": p["name"], "version": p["version"],
-                 "has_text": bool((p.get("text") or "").strip())} for p in core.profiles().values()]
+        return [_profile_response(p) for p in core.profiles().values()]
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "load_profiles")
 
 
 @app.get("/api/researches")
@@ -253,7 +252,7 @@ def get_researches():
     try:
         return _summaries()
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "researches")
 
 
 @app.post("/api/zefix/setup")
@@ -275,7 +274,7 @@ def setup_zefix(payload: dict):
         return {"ready": True, "towns": len(towns), "forms": len(forms)}
     except Exception as exc:
         core.save(core.ROOT / "connection-status.json", {"ok": False, "date": core.now()})
-        raise _safe_error(exc)
+        raise _safe_error(exc, "zefix")
 
 
 @app.post("/api/zefix/refresh")
@@ -289,7 +288,7 @@ def refresh_catalogs():
         return {"ready": True, "towns": len(towns), "forms": len(forms)}
     except Exception as exc:
         core.save(core.ROOT / "connection-status.json", {"ok": False, "date": core.now()})
-        raise _safe_error(exc)
+        raise _safe_error(exc, "zefix")
 
 
 @app.post("/api/zefix/check")
@@ -304,7 +303,7 @@ def check_zefix_connection():
         return {"ok": True, "date": core.now()}
     except Exception as exc:
         core.save(core.ROOT / "connection-status.json", {"ok": False, "date": core.now()})
-        raise _safe_error(exc)
+        raise _safe_error(exc, "zefix")
 
 
 @app.post("/api/research-count")
@@ -326,7 +325,7 @@ def count_research(payload: dict):
     except HTTPException:
         raise
     except Exception as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "count")
 
 
 @app.post("/api/researches")
@@ -337,7 +336,7 @@ def create_research(payload: dict):
     limit = payload.get("limit")
     confirmation = payload.get("confirmation")
     if type(count) is not int or count < 1 or type(limit) is not int or not 1 <= limit <= count or not isinstance(confirmation, str):
-        raise HTTPException(422, "Ermittle zuerst eine gültige Trefferzahl und bestätige den Downloadumfang.")
+        raise HTTPException(422, "Ermittle zuerst die Trefferzahl und bestätige, wie viele Einträge du abrufen möchtest.")
     cfg = payload.get("request_config", request_control.DEFAULT)
     try:
         cfg = request_control.validated(cfg)
@@ -352,7 +351,7 @@ def create_research(payload: dict):
     except HTTPException:
         raise
     except Exception as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "start_research")
 
 
 @app.get("/api/researches/{job_id}")
@@ -367,7 +366,7 @@ def get_research(job_id: str):
         return {"id": job_id, "parameters": params, "progress": progress, "status": status,
                 "active": active, "worker_error": _WORKER.get("error") if active else None}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "research")
 
 
 @app.post("/api/researches/{job_id}/archive")
@@ -376,7 +375,7 @@ def archive_research(job_id: str, payload: dict):
     path = _job_path(job_id)
     archived = payload.get("archived")
     if type(archived) is not bool:
-        raise HTTPException(422, "Ungültiger Archivstatus.")
+        raise HTTPException(422, "Die Recherche konnte nicht archiviert oder wiederhergestellt werden. Lade die Übersicht neu und versuche es erneut.")
     try:
         params, state, _, _, _ = core.research_overview(path)
         if archived and not (params.get("manual") or state["status"] in {"Abgeschlossen", "Limit erreicht"}):
@@ -384,7 +383,7 @@ def archive_research(job_id: str, payload: dict):
         core.store().set_research_archived(job_id, archived)
         return {"archived": archived}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "archive")
 
 
 @app.post("/api/researches/{job_id}/pause")
@@ -413,13 +412,13 @@ def resume_research(job_id: str):
     except HTTPException:
         raise
     except Exception as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "resume")
 
 
 @app.get("/api/researches/{job_id}/results")
 def get_results(job_id: str, q: str = "", profile_id: str | None = None, offset: int = 0, page_size: int = 50):
     if offset < 0 or page_size < 1 or page_size > 200:
-        raise HTTPException(422, "Ungültige Tabellenseite.")
+        raise HTTPException(422, "Öffne die Ergebnisliste erneut.")
     path = _job_path(job_id)
     try:
         state = core.state(path)
@@ -435,7 +434,7 @@ def get_results(job_id: str, q: str = "", profile_id: str | None = None, offset:
     except HTTPException:
         raise
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "results")
 
 
 @app.get("/api/researches/{job_id}/assessment-summary")
@@ -450,7 +449,7 @@ def get_assessment_summary(job_id: str, profile_id: str):
         snapshot = core.state(path)
         return {"total": len(snapshot["records"]), "counts": assessment_view.counts(snapshot, profile)}
     except (OSError, ValueError, TypeError, KeyError, AttributeError, core.sqlite3.Error) as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "assessment_summary")
 
 
 @app.post("/api/researches/{job_id}/organizations")
@@ -467,7 +466,7 @@ def add_organization(job_id: str, payload: dict):
             core.manual(path, values["name"].strip(), values["form"], values["town"], values["purpose"], values["source"].strip())
         return {"saved": True}
     except Exception as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "organization")
 
 
 @app.get("/api/researches/{job_id}/export")
@@ -487,43 +486,133 @@ def export_research(job_id: str, profile_id: str | None = None):
     except HTTPException:
         raise
     except Exception as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "export")
 
 
-@app.post("/api/profiles")
-async def save_profile(name: str = Form(...), file: UploadFile = File(...)):
-    return await _save_profile(name, file, None)
-
-
-async def _save_profile(name: str, file: UploadFile, profile_id: str | None):
-    if not name.strip() or not file.filename or Path(file.filename).suffix.lower() != ".pdf":
-        raise HTTPException(422, "Vereinsname und PDF-Datei sind erforderlich.")
-    data = await file.read(12 * 1024 * 1024 + 1)
-    if len(data) > 12 * 1024 * 1024:
-        raise HTTPException(413, "Das PDF ist zu gross.")
+def _profile_problem(profile):
+    if len(core.profile_documents(profile)) > 1:
+        return "Wähle im Vereinsprofil ein Bewertungs-PDF aus oder lade eine Zusammenfassung hoch."
     try:
-        text = ai.pdf_text(data)
+        ai.validate_profile_text(profile.get("text"))
+    except ai.AIError as exc:
+        return str(exc)
+    return None
+
+
+def _profile_response(profile):
+    return {"id": profile["id"], "name": profile["name"], "version": profile["version"],
+            "assessment_problem": _profile_problem(profile),
+            "documents": [{"id": d["id"], "name": d["name"]} for d in core.profile_documents(profile)]}
+
+
+def _save_assessment_pdf(profile_id, name, document, uploads, original):
+    manifest = json.dumps([(document["id"], document["name"])], ensure_ascii=False)
+    version = hashlib.sha256(('fundspace-documents-v1:' + manifest).encode()).hexdigest()
+    profile = {"id": profile_id, "name": name.strip(), "version": version,
+               "text": f"Dokument: {document['name']}\n{document['text']}", "documents": [document]}
+    ai.validate_profile_text(profile["text"])
+    if not _AI_WORKER_LOCK.acquire(blocking=False):
+        raise HTTPException(409, "Bitte warte, bis die Bewertung beendet ist.")
+    try:
+        core.save_profile_documents(profile, uploads, expected=original)
+    finally:
+        _AI_WORKER_LOCK.release()
+    return _profile_response(profile)
+
+
+async def _change_profile(name, files, profile_id=None, *, expected_version=None):
+    try:
+        if not name.strip():
+            raise HTTPException(422, "Vereinsname ist erforderlich.")
         original = core.profiles().get(profile_id) if profile_id else None
         if profile_id and not original:
             raise HTTPException(404, "Vereinsprofil nicht gefunden.")
-        profile = {"id": profile_id or uuid.uuid4().hex, "name": name.strip(),
-                   "version": hashlib.sha256(data).hexdigest(), "text": text}
-        if not _AI_WORKER_LOCK.acquire(blocking=False):
-            raise HTTPException(409, "Bitte warte, bis die Bewertung beendet ist.")
-        try:
-            core.save_profile_pdf(profile, data, expected=original)
-        finally:
-            _AI_WORKER_LOCK.release()
-        return {"id": profile["id"], "name": profile["name"], "version": profile["version"], "has_text": True}
+        if original and expected_version is not None and original["version"] != expected_version:
+            raise HTTPException(409, "Vereinsprofil geändert. Bitte neu laden.")
+        if len(files) != 1:
+            raise HTTPException(422, "Wähle genau ein Bewertungs-PDF aus.")
+        file = files[0]
+        filename = (file.filename or '').replace('\\', '/').split('/')[-1].strip()
+        if (not filename or len(filename) > 120 or Path(filename).suffix.lower() != '.pdf'
+                or any(ord(c) < 32 or ord(c) == 127 for c in filename)):
+            raise HTTPException(422, "Nur PDF-Dateien mit gültigem Dateinamen sind erlaubt.")
+        data = await file.read(12 * 1024 * 1024 + 1)
+        if len(data) > 12 * 1024 * 1024:
+            raise HTTPException(413, "Das PDF ist zu gross. Wähle eine Datei mit höchstens 12 MB.")
+        digest = hashlib.sha256(data).hexdigest()
+        document = {"id": digest, "name": filename, "text": ai.pdf_text(data)}
+        return _save_assessment_pdf(profile_id or uuid.uuid4().hex, name, document, {digest: data}, original)
     except HTTPException:
         raise
+    except ai.AIError as exc:
+        raise HTTPException(422, str(exc)) from None
     except Exception as exc:
-        raise _safe_error(exc)
+        from fundspace.services.user_messages import explain
+        raise HTTPException(400, explain(exc, "profile")) from None
+
+
+@app.post("/api/profiles")
+async def save_profile(name: str = Form(...), file: list[UploadFile] | None = File(None),
+                       files: list[UploadFile] | None = File(None)):
+    return await _change_profile(name, (file or []) + (files or []))
 
 
 @app.put("/api/profiles/{profile_id}")
-async def update_profile(profile_id: str, name: str = Form(...), file: UploadFile = File(...)):
-    return await _save_profile(name, file, profile_id)
+async def update_profile(profile_id: str, name: str = Form(...), file: list[UploadFile] | None = File(None),
+                         files: list[UploadFile] | None = File(None), expected_version: str | None = Form(None)):
+    return await _change_profile(name, (file or []) + (files or []), profile_id, expected_version=expected_version)
+
+
+@app.patch("/api/profiles/{profile_id}")
+def rename_profile(profile_id: str, payload: dict):
+    try:
+        original = core.profiles().get(profile_id)
+        if not original:
+            raise HTTPException(404, "Vereinsprofil nicht gefunden.")
+        name = payload.get('name')
+        if not isinstance(name, str) or not name.strip():
+            raise HTTPException(422, "Vereinsname ist erforderlich.")
+        if payload.get('expected_version') != original['version']:
+            raise HTTPException(409, "Vereinsprofil geändert. Bitte neu laden.")
+        if not _AI_WORKER_LOCK.acquire(blocking=False):
+            raise HTTPException(409, "Bitte warte, bis die Bewertung beendet ist.")
+        try:
+            profile = {**original, 'name': name.strip()}
+            core.store().save_profile(profile, expected=original)
+        finally:
+            _AI_WORKER_LOCK.release()
+        return _profile_response(profile)
+    except HTTPException:
+        raise
+    except ai.AIError as exc:
+        raise HTTPException(422, str(exc)) from None
+    except Exception as exc:
+        from fundspace.services.user_messages import explain
+        raise HTTPException(400, explain(exc, "profile")) from None
+
+
+@app.post("/api/profiles/{profile_id}/assessment-pdf")
+def select_assessment_pdf(profile_id: str, payload: dict):
+    try:
+        original = core.profiles().get(profile_id)
+        if not original:
+            raise HTTPException(404, "Vereinsprofil nicht gefunden.")
+        if payload.get("expected_version") != original["version"]:
+            raise HTTPException(409, "Vereinsprofil geändert. Bitte neu laden.")
+        documents = core.profile_documents(original)
+        if len(documents) <= 1:
+            raise HTTPException(409, "Dieses Profil benötigt keine PDF-Auswahl.")
+        document = next((d for d in documents if d["id"] == payload.get("document_id")), None)
+        if document is None:
+            raise HTTPException(404, "PDF nicht gefunden.")
+        return _save_assessment_pdf(profile_id, original["name"], document, {}, original)
+    except HTTPException:
+        raise
+    except ai.AIError as exc:
+        raise HTTPException(422, str(exc)) from None
+    except Exception as exc:
+        from fundspace.services.user_messages import explain
+        raise HTTPException(400, explain(exc, "profile")) from None
 
 
 def _assessment_selection(job_id, snapshot, profile, mode):
@@ -552,7 +641,7 @@ def start_assessment(payload: dict):
     if not profile:
         raise HTTPException(404, "Vereinsprofil nicht gefunden.")
     if mode not in assessment_view.MODES:
-        raise HTTPException(422, "Ungültiger Bewertungsumfang.")
+        raise HTTPException(422, "Wähle erneut aus, welche Organisationen bewertet werden sollen.")
     if not _AI_WORKER_LOCK.acquire(blocking=False):
         raise HTTPException(409, "Eine KI-Bewertung läuft bereits.")
     try:
@@ -562,7 +651,9 @@ def start_assessment(payload: dict):
             raise HTTPException(409, "Auswahl geändert. Bitte prüfe den Bewertungsumfang erneut.")
         if not keys:
             raise HTTPException(422, "Für diese Auswahl gibt es nichts zu bewerten.")
-        ai.validate_profile_text(profile.get("text"))
+        problem = _profile_problem(profile)
+        if problem:
+            raise HTTPException(422, problem)
         if preview["provider"] == "openai":
             platform_support.openai_key()
         _AI_WORKER.update(job=job_id, profile=profile_id, error=None, count=len(keys), processed=0)
@@ -591,7 +682,7 @@ def start_assessment(payload: dict):
         _AI_WORKER_LOCK.release()
         if isinstance(exc, HTTPException):
             raise
-        raise _safe_error(exc)
+        raise _safe_error(exc, "assessment")
     return {"status": "Läuft", "count": len(keys), "provider": preview["provider"], "model": preview["model"]}
 
 
@@ -612,7 +703,7 @@ def assessment_preview(job_id: str, profile_id: str, mode: str):
     if not profile:
         raise HTTPException(404, "Vereinsprofil nicht gefunden.")
     if mode not in assessment_view.MODES:
-        raise HTTPException(422, "Ungültiger Bewertungsumfang.")
+        raise HTTPException(422, "Wähle erneut aus, welche Organisationen bewertet werden sollen.")
     try:
         snapshot = core.state(path)
         preview, _, _ = _assessment_selection(job_id, snapshot, profile, mode)
@@ -620,7 +711,7 @@ def assessment_preview(job_id: str, profile_id: str, mode: str):
     except HTTPException:
         raise
     except Exception as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "assessment_preview")
 
 
 @app.post("/api/settings/provider")
@@ -634,7 +725,7 @@ def set_provider(payload: dict):
         core.save_ai_provider(provider)
         return {"provider": provider, "model": core.active_model()}
     except Exception as exc:
-        raise _safe_error(exc)
+        raise _safe_error(exc, "settings")
     finally:
         if _AI_WORKER_LOCK.locked():
             _AI_WORKER_LOCK.release()

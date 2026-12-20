@@ -121,7 +121,7 @@ export default function ResearchMap({ jobs, openResearch, selected, setSelected,
     <section className="research-map" aria-label="Recherchen nach Gemeinde">
       <div className="atlas">
         <div className="map-tools">
-          <button aria-pressed={coverage} onClick={() => setCoverage(!coverage)}>Abdeckung</button>
+          <button aria-pressed={coverage} onClick={() => setCoverage(!coverage)}>Recherchierte Gemeinden</button>
           <button aria-label="Verkleinern" disabled={view.zoom === 1}
             onClick={() => setView(viewport(view, view.zoom / 2))}>−</button>
           <button aria-label="Vergrössern" disabled={view.zoom === maxZoom}
@@ -206,8 +206,8 @@ export default function ResearchMap({ jobs, openResearch, selected, setSelected,
           <span>● Kreis · Recherchen je Gemeinde</span>
           <span>■ Gruppe · Anzahl Gemeinden</span>
         </div>
-        <p>{coverage ? 'Grün markiert Gemeinden der gefilterten Recherchen. Auch Teilstände zählen. Die Farbe sagt nichts über die Vollständigkeit aus.' :
-          'Wähle eine Gemeinde. Zusammengehörige Orte leuchten auf.'}</p>
+        <p>{coverage ? 'Die Markierung zeigt Gemeinden deiner Recherchen. Sie gibt keine Auskunft darüber, wie vollständig die Daten sind.' :
+          'Wähle eine Gemeinde, um ihre Recherchen und die weiteren Gemeinden derselben Recherchen zu sehen.'}</p>
         <small>©swisstopo · swissBOUNDARIES3D 01/2026 · swissTLMRegio 2026 · vereinfacht</small>
       </div>
       <aside key={current?.id ?? 'all'} className="map-panel">
@@ -215,7 +215,7 @@ export default function ResearchMap({ jobs, openResearch, selected, setSelected,
           <>
             <button className="link" onClick={reset}><Icon name="back" /> Alle Gemeinden</button>
             <h2>{current.label}</h2>
-            <p>Die Zahlen gelten für die jeweilige ganze Recherche.</p>
+            <p>Die Anzahl bezieht sich auf alle Gemeinden dieser Recherche.</p>
             {current.jobs.map((job) => (
               <button className="map-job" key={job.id} onClick={() => openResearch(job.id)}
                 onMouseEnter={() => setFocusedJob(job.id)} onMouseLeave={() => setFocusedJob(undefined)}
@@ -224,7 +224,7 @@ export default function ResearchMap({ jobs, openResearch, selected, setSelected,
                 <span>{formSummary(job)}</span>
                 {job.date} · {job.saved} {job.saved === 1 ? 'Organisation' : 'Organisationen'}
                 <Status value={job.status} />
-                {job.partial && job.status === 'Downloadlimit erreicht' && <span>Gewählter Umfang verarbeitet</span>}
+                {job.partial && job.status === 'Downloadlimit erreicht' && <span>Die gewählte Anzahl wurde verarbeitet.</span>}
               </button>
             ))}
           </>
@@ -243,7 +243,7 @@ export default function ResearchMap({ jobs, openResearch, selected, setSelected,
         )}
         {unplaced.length > 0 && (
           <details open={!places.length}>
-            <summary>Ohne Zuordnung · {unplaced.length}</summary>
+            <summary>Recherchen ohne Zuordnung auf der Karte · {unplaced.length}</summary>
             {unplaced.map(({ job, names }) => (
               <button className="map-job" key={job.id} onClick={() => openResearch(job.id)}>
                 {areaLabel(job)} · {job.date}

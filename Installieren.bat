@@ -10,6 +10,6 @@ echo Installation abgeschlossen.
 pause
 exit /b 0
 :fail
-echo Installation fehlgeschlagen. Bitte Python und Internetverbindung pruefen.
+echo Die Installation konnte nicht abgeschlossen werden. Schliesse laufende Fundspace-Fenster und versuche es erneut. Falls der Fehler wieder auftritt, kopiere die Meldung oberhalb dieser Zeile.
 pause
 exit /b 1

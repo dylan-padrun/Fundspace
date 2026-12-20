@@ -101,6 +101,50 @@ def save_profile_pdf(profile, data, *, expected):
     store().save_profile(profile,expected=expected,before_commit=write_pdf)
 
 
+def profile_documents(profile):
+    """Expose a previously saved single PDF as one document."""
+    if 'documents' in profile:
+        return profile['documents']
+    return [{'id': profile['version'], 'name': 'Bisheriges Profil.pdf',
+             'text': profile.get('text', '')}]
+
+
+def save_profile_documents(profile, uploads, *, expected):
+    """Save new PDFs before activating the corresponding immutable profile version."""
+    import os
+    import tempfile
+    from fundspace.platform_support import private_dir, private_file
+    key = profile['id']
+    if not re.fullmatch(r'[a-zA-Z0-9_-]+', key):
+        raise StorageError('Ungültige Profilkennung.')
+    documents = profile['documents']
+    if len(documents) > 20 or len({d['id'] for d in documents}) != len(documents):
+        raise StorageError('Ungültige Profildokumente.')
+    for digest, data in uploads.items():
+        if not re.fullmatch(r'[0-9a-f]{64}', digest) or hashlib.sha256(data).hexdigest() != digest:
+            raise StorageError('Ungültige PDF-Version.')
+    if any(digest not in {d['id'] for d in documents} for digest in uploads):
+        raise StorageError('PDF gehört nicht zum Vereinsprofil.')
+
+    def write_pdfs():
+        folder = private_dir(private_dir(ROOT/'profiles')/key)
+        for digest, data in uploads.items():
+            target = folder/(digest+'.pdf')
+            if target.exists() or target.is_symlink():
+                private_file(target)
+                if target.read_bytes() != data:
+                    raise StorageError('Gespeicherte PDF-Version stimmt nicht überein.')
+                continue
+            fd, tmp = tempfile.mkstemp(dir=folder,suffix='.tmp')
+            try:
+                with os.fdopen(fd,'wb') as f:
+                    f.write(data); f.flush(); os.fsync(f.fileno())
+                os.replace(tmp,target)
+            finally:
+                if os.path.exists(tmp): os.unlink(tmp)
+    store().save_profile(profile,expected=expected,before_commit=write_pdfs)
+
+
 def profiles():
     return store().profiles()
 
@@ -210,9 +254,9 @@ def assessment(record, profile, *, model=None):
     if failure:
         return {'status':'Bewertung fehlgeschlagen','reason':'Die KI-Antwort konnte nicht verarbeitet werden. Bitte erneut bewerten.'}
     if a and (not assessment_current(record, profile, a, model=model) or a.get('status') not in STATUSES or not valid_research_needed(a.get('status'),a.get('research_needed'))):
-        return {'status':'Bewertung veraltet','reason':'Bitte mit aktuellem Vereinsprofil, Regelwerk und KI-Modell neu bewerten.'}
+        return {'status':'Bewertung veraltet','reason':'Seit dieser Bewertung hat sich das Profil, das Modell, der Datenstand oder die Bewertungsgrundlage geändert. Die Organisation kann erneut bewertet werden.'}
     if not a and record.get('assessment_failures',{}).get(profile['id']):
-        return {'status':'Bewertung veraltet','reason':'Bitte mit aktuellem KI-Modell neu bewerten.'}
+        return {'status':'Bewertung veraltet','reason':'Die frühere Bewertung ist für die aktuelle Auswahl nicht mehr gültig. Die Organisation kann erneut bewertet werden.'}
     return a or {'status':'Nicht bewertet','reason':''}
 
 def basis(r): return hashlib.sha256(json.dumps({k:v for k,v in r.items() if k not in ('assessments','assessment_history','assessment_failures')},sort_keys=True,ensure_ascii=False).encode()).hexdigest()

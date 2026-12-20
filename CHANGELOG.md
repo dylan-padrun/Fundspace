@@ -4,6 +4,22 @@
 
 ## Unveröffentlicht
 
+- Die Bewertungsübersicht zeigt bei unbewerteten Recherchen eine kurze Meldung und bei vorhandenen Ergebnissen drei Zeilen mit Balken. Veraltete und fehlgeschlagene Bewertungen erscheinen nur bei Bedarf.
+
+- Das Fundspace-Logo öffnet die Startansicht «Meine Recherchen», auch aus dem Archiv. Wortmarke und blauer Punkt bleiben zusammen.
+
+### Verständlichere Texte in Fundspace
+
+- Vereinsprofile erklären, was ins Bewertungs-PDF gehört. Uploadfehler nennen den Grund und die nächste Handlung.
+- Die KI-Bewertung nennt den Grund, wenn ein Lauf noch nicht starten kann. Sie erklärt die Bewertungsstufen, den OpenAI-Umfang und den Excel-Export.
+- Recherche, Karte, Einrichtung und Einstellungen verwenden klarere Begriffe. Ergebnisansichten unterscheiden Laden, leere Listen und Fehler. Fehlermeldungen beziehen sich auf die jeweilige Aktion.
+- TypeScript, Frontend-Build und fünf React-Tests bestanden. Chromium prüfte sechs Ansichten mit simulierten Daten bei sieben Fensterbreiten sowie die Lade-, Fehler-, Leer- und Ergebniszustände der KI-Bewertung. Python-Syntax geprüft; pytest war nicht verfügbar.
+
+### Ein Bewertungs-PDF je Vereinsprofil
+
+- Vereinsprofile verwenden ein kurzes PDF für die KI-Bewertung. Ein Hinweis erklärt, was hineingehört. Ist das PDF zu lang, bittet Fundspace beim Upload um eine kürzere Fassung.
+- Bei Profilen mit mehreren PDFs kann eines ausgewählt oder ein neues hochgeladen werden. Frühere Versionen und Dateien bleiben gespeichert.
+
 ### Sichtbare Rechercheaktionen · 19.12.2026
 
 - Die verfügbaren Aktionen stehen rechts neben den Rechercheangaben in gleich breiten Schaltflächen. Pause oder Fortsetzung, Excel, KI-Bewertung, manuelle Ergänzung und Archivieren sind unmittelbar erreichbar. Bei schmalen Fenstern ordnen sie sich unter den Rechercheangaben an.

@@ -20,7 +20,7 @@ function Navigation({ state }: { state: AppState }) {
   const section = page === 'Meine Recherchen' || page === 'Neue Recherche' ? 'Recherche' : page;
   return (
     <header className="topbar">
-      <div className="brand">
+      <button type="button" className="brand" aria-label="Fundspace – zur Startseite" onClick={state.goHome}>
         <svg aria-hidden="true" viewBox="0 0 92 100" width="52" height="56">
           {['#3061c6', '#5499ff', '#a2d6ff'].map((color, index) => (
             <g key={color} transform={`translate(0 ${index * 21 - 7})`}>
@@ -29,17 +29,17 @@ function Navigation({ state }: { state: AppState }) {
             </g>
           ))}
         </svg>
-        fundspace<span>.</span>
-      </div>
+        <span className="brand-wordmark">fundspace<span>.</span></span>
+      </button>
       <nav aria-label="Hauptnavigation">
         {sections.map(([title, icon]) => (
           <button
-            key={title}
+            key={title === 'Recherche' ? 'Meine Recherchen' : title}
             aria-current={section === title ? 'page' : undefined}
-            onClick={() => navigate(title === 'Recherche' && section === title ? 'Meine Recherchen' : title)}
+            onClick={() => navigate(title === 'Recherche' ? 'Meine Recherchen' : title)}
           >
             <Icon name={icon} />
-            {title}
+            {title === 'Recherche' ? 'Meine Recherchen' : title}
           </button>
         ))}
       </nav>
@@ -56,7 +56,7 @@ function Navigation({ state }: { state: AppState }) {
 }
 
 function SystemStatus({ settings, provider }: Pick<AppState, 'settings' | 'provider'>) {
-  const credentials = settings?.zefix_user_saved ? 'hinterlegt' : 'nicht eingerichtet';
+  const credentials = settings?.zefix_user_saved ? 'gespeichert' : 'nicht eingerichtet';
   const model = provider === 'openai' ? 'OpenAI extern' : 'Ollama lokal';
   return (
     <footer>

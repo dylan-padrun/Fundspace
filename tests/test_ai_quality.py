@@ -117,7 +117,7 @@ def test_unfinished_response(monkeypatch):
 
 def test_overlong_profile_not_silently_cut(monkeypatch):
     calls=mock_generate(monkeypatch)
-    with pytest.raises(ai.AIError,match='Vereinsprofil zu lang'): ai.evaluate(RECORD,{**PROFILE,'text':'x'*17000},info=INFO)
+    with pytest.raises(ai.AIError,match='kürzere Fassung'): ai.evaluate(RECORD,{**PROFILE,'text':'x'*17000},info=INFO)
     assert not calls
 
 

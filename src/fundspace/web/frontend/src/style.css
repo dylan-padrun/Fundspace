@@ -214,29 +214,51 @@ tbody tr:hover { background: var(--raised); }
   progress::-webkit-progress-value { transition: width .45s ease-out; }
   progress::-moz-progress-bar { transition: width .45s ease-out; }
 }
-.summary-grid, .assessment-fields {
+.assessment-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 235px), 1fr));
   gap: 16px;
   margin-bottom: 20px;
 }
 .assessment-fields select { max-width: none; }
-.summary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-@media (min-width: 1180px) {
-  .summary-grid:not(.progress-summary) { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.rating-summary-lead strong {
+  font: 700 23px/1.3 var(--heading);
 }
-@media (max-width: 660px) {
-  .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.rating-summary-lead p { margin: 4px 0 0; }
+.rating-breakdown {
+  display: grid;
+  gap: 14px;
+  max-width: 680px;
+  margin: 18px 0;
 }
-@media (max-width: 455px) {
-  .summary-grid { grid-template-columns: 1fr; gap: 6px; }
-  .summary-grid div { display: flex; align-items: center; gap: 12px; }
+.rating-breakdown > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 12px;
 }
-.summary-grid div { background: var(--raised); border-radius: 12px; padding: 15px; font-size: 14px; color: var(--body); }
-.summary-grid strong { font: 650 28px var(--heading); display: block; margin-bottom: 3px; }
-.summary-grid [data-result=suitable] { background: #17423c; }
-.summary-grid [data-result=review] { background: #49391e; }
-.summary-grid [data-result=failed] { background: #522c36; }
+.rating-breakdown dt { color: var(--ink); }
+.rating-breakdown dd { display: contents; }
+.rating-breakdown dd strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rating-track {
+  grid-column: 1 / -1;
+  height: 6px;
+  border-radius: 8px;
+  background: var(--raised);
+  overflow: hidden;
+}
+.rating-track span { display: block; height: 100%; border-radius: inherit; background: #9aabc6; }
+[data-result=suitable] .rating-track span { background: #57c7a8; }
+[data-result=review] .rating-track span { background: #f3c477; }
+.rating-follow-up {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 16px 0 0;
+  padding: 12px 0 0;
+  border-top: 1px solid var(--line);
+  list-style: none;
+  color: var(--body);
+}
 .profiles, .settings { display: grid; gap: 22px; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .profiles .card, .settings .card { margin: 0; }
 .profiles:has(> :only-child) { grid-template-columns: 1fr; }

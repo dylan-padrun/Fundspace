@@ -130,6 +130,50 @@ def test_profile_pdf_create_and_update_preserve_profile_identity(local_api, monk
     assert client.get("/api/profiles").json()[0]["name"] == "Verein A neu"
 
 
+def test_existing_multi_pdf_profile_can_select_one_without_losing_history(local_api):
+    import hashlib
+
+    client, root = local_api
+    contents = [b'Kultur fuer Kinder', b'Bildung fuer Familien']
+    uploads = {hashlib.sha256(data).hexdigest(): data for data in contents}
+    documents = [
+        {'id': digest, 'name': f'{i}.pdf', 'text': data.decode()}
+        for i, (digest, data) in enumerate(uploads.items())
+    ]
+    old = {'id': 'verein', 'name': 'Testverein', 'version': 'multi',
+           'text': 'Gemeinsamer Text', 'documents': documents}
+    core.save_profile_documents(old, uploads, expected=None)
+    assert client.get('/api/profiles').json()[0]['assessment_problem']
+    response = client.post('/api/profiles/verein/assessment-pdf', json={
+        'document_id': documents[0]['id'], 'expected_version': old['version'],
+    })
+    assert response.status_code == 200, response.text
+    assert response.json()['assessment_problem'] is None
+    active = core.profiles()['verein']
+    assert active['documents'] == documents[:1]
+    assert contents[1].decode() not in active['text']
+    assert core.store().profile_versions('verein')[old['version']] == old
+    for digest, data in uploads.items():
+        assert (root / 'profiles' / 'verein' / (digest + '.pdf')).read_bytes() == data
+
+
+def test_profile_upload_refuses_multiple_or_overlong_pdfs(local_api, monkeypatch):
+    client, _ = local_api
+    monkeypatch.setattr("fundspace.api_server.ai.pdf_text", lambda data: data.decode())
+    response = client.post('/api/profiles', data={'name': 'Testverein'}, files=[
+        ('file', ('eins.pdf', b'Kultur', 'application/pdf')),
+        ('file', ('zwei.pdf', b'Bildung', 'application/pdf')),
+    ])
+    assert response.status_code == 422
+    assert 'genau ein' in response.json()['detail']
+    response = client.post('/api/profiles', data={'name': 'Testverein'}, files={
+        'file': ('lang.pdf', b'A' * 17000, 'application/pdf'),
+    })
+    assert response.status_code == 422
+    assert 'kürzere Fassung' in response.json()['detail']
+    assert core.profiles() == {}
+
+
 def test_assessment_preview_and_summary_are_read_only(local_api, monkeypatch):
     client, _ = local_api
     path = core.new_job({"manual": True})

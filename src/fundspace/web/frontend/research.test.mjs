@@ -49,7 +49,7 @@ test('Short area labels keep all municipalities and legal forms searchable', () 
   assert.match(render(ResearchOverview, { ...list, researchQuery: 'ort 46' }), /Ort 46 \(BE\)/);
   assert.match(render(ResearchOverview, { ...list, researchQuery: '46 stiftung' }), /Ort 46 \(BE\)/);
   assert.match(render(ResearchOverview, { ...list, researchQuery: 'stiftung', statusFilter: 'Erledigt' }), /45 weitere/);
-  assert.match(render(ResearchOverview, { ...list, researchQuery: 'verein' }), /Keine passende Recherche/);
+  assert.match(render(ResearchOverview, { ...list, researchQuery: 'verein' }), /Keine Recherche entspricht deiner Suche/);
   assert.match(detail(sample), /Ort 46 \(BE\)/);
   assert.match(detail(sample), /30 Sekunden/);
 });
@@ -70,7 +70,7 @@ test('Only research results collapse purposes and omit the two assessment fields
   assert.equal(output.match(/<td>/g).length, 4);
   assert.match(output, /Mehr anzeigen/);
   assert.doesNotMatch(output, /Ende|Begründung|<progress/);
-  assert.match(output, /Gewählter Umfang verarbeitet/);
+  assert.match(output, /Die gewählte Anzahl wurde verarbeitet/);
   const analysis = render(Grid, { rows });
   assert.equal(analysis.match(/<td>/g).length, 6);
   assert.match(analysis, /Ende/);

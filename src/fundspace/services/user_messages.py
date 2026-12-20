@@ -1,4 +1,19 @@
 """Safe API error messages. Do not echo exceptions containing private data."""
+
+ACTION_MESSAGES = {
+    'catalogs': 'Die gespeicherten Gemeinden und Rechtsformen konnten nicht geladen werden.',
+    'settings': 'Die Einstellungen konnten nicht gelesen oder gespeichert werden. Lade die Seite erneut.',
+    'load_profiles': 'Die Vereinsprofile konnten nicht geladen werden. Lade die Seite erneut.',
+    'researches': 'Die Recherchen konnten nicht geladen werden. Lade die Seite erneut.',
+    'research': 'Die Recherche konnte nicht gelesen werden. Öffne sie erneut aus der Übersicht.',
+    'start_research': 'Die Recherche konnte nicht gestartet werden. Prüfe die Angaben und versuche es erneut.',
+    'archive': 'Die Recherche konnte nicht archiviert oder wiederhergestellt werden. Lade die Übersicht neu und versuche es erneut.',
+    'resume': 'Der Abruf konnte nicht fortgesetzt werden. Öffne die Recherche erneut und prüfe den aktuellen Stand.',
+    'results': 'Die Ergebnisse konnten nicht geladen werden. Öffne die Recherche erneut.',
+    'assessment_summary': 'Die Bewertungsübersicht konnte nicht geladen werden. Öffne die Recherche erneut.',
+    'assessment_preview': 'Die Bewertung konnte nicht vorbereitet werden. Wähle die Recherche und das Vereinsprofil erneut.',
+    'organization': 'Die Organisation konnte nicht gespeichert werden. Prüfe den Namen und die Quelle und versuche es erneut.',
+}
 def explain(error, action):
     from fundspace.services import request_control
     from fundspace.platform_support import CredentialError
@@ -16,12 +31,14 @@ def explain(error, action):
             return 'Diese Profilversion besitzt bereits einen anderen Text. Das bisherige Profil bleibt unverändert.'
         return 'Das Vereinsprofil konnte nicht gespeichert werden. Prüfe, ob ein Name und ein lesbares PDF vorhanden sind.'
     if action=='assessment':
-        return 'Die KI-Bewertung wurde unterbrochen. Bisher gespeicherte Bewertungen bleiben erhalten. Prüfe, ob das lokale KI-Programm Ollama läuft und das ausgewählte Modell verfügbar ist. Versuche es anschliessend erneut.'
+        return 'Die KI-Bewertung konnte nicht gestartet werden. Prüfe den gewählten KI-Anbieter in den Einstellungen. Gespeicherte Bewertungen bleiben erhalten.'
     if action=='export':
         return 'Excel konnte nicht erstellt werden. Deine gespeicherten Ergebnisse bleiben erhalten. Versuche es erneut.'
+    if action in ACTION_MESSAGES:
+        return ACTION_MESSAGES[action]
     if code in (429,503):
         return 'Der Datenanbieter ist momentan ausgelastet. Bitte versuche es später erneut. Gespeicherte Ergebnisse bleiben erhalten.'
-    if code in (401,403):
+    if action == 'zefix' and code in (401,403):
         return 'Zefix hat den Zugang abgelehnt. Prüfe Benutzername und Passwort unter Einstellungen.'
     if action=='count':
         return 'Die Trefferzahl konnte nicht ermittelt werden. Prüfe die Internetverbindung und versuche es erneut. Es wurden keine Organisationsdetails heruntergeladen.'

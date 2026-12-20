@@ -20,6 +20,7 @@ const paths = {
   download: 'M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4',
   list: 'M4 4h16v16H4zM4 10h16M10 10v10M10 15h10',
   edit: 'm4 16 13-13 4 4L8 20l-5 1 1-5ZM14 6l4 4',
+  delete: 'M4 7h16m-14 0 1 14h10l1-14M9 7V4h6v3m-5 4v6m4-6v6',
   building: 'M2 21h20M5 21V4a1 1 0 0 1 1-1h8a1 1 0 0 1 1 1v17m0-12h5v12M9 7h2m-2 4h2m-2 4h2',
 };
 

@@ -33,10 +33,10 @@ export function CatalogPicker<Id extends string | number>({
         <input type="search" aria-label={placeholder} placeholder={placeholder}
           value={query} onChange={(event) => search(event.target.value)} />
         <div className="picker-info">
-          <span role="status">{visible.length} von {options.length} passend</span>
+          <span role="status">{visible.length} von {options.length} angezeigt</span>
           {forms && (
             <button className="link" onClick={() => change(options.map(({ id }) => id))}>
-              Alle {options.length} im Katalog auswählen
+              Alle {options.length} Rechtsformen auswählen{query.trim() && ', auch ausserhalb der Suche'}
             </button>
           )}
           <button className="link mobile-choice" aria-expanded={mobileOpen}
@@ -62,7 +62,7 @@ export function CatalogPicker<Id extends string | number>({
       <aside id="chosen" className={mobileOpen ? 'expanded' : ''}>
         <h2>Deine Auswahl</h2>
         <p aria-live="polite">{chosen.length} ausgewählt</p>
-        {!chosen.length && <p>Deine Auswahl bleibt beim Wechsel der Suche erhalten.</p>}
+        {!chosen.length && <p>{forms ? 'Noch keine Rechtsform ausgewählt.' : 'Noch keine Gemeinde ausgewählt.'}</p>}
         {(expanded ? chosen : chosen.slice(0, 5)).map(({ id, name, canton }) => {
           const label = canton ? `${name} (${canton})` : name;
           return (

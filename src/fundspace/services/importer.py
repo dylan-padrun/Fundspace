@@ -97,11 +97,11 @@ def _run(p,auth,stop):
             from datetime import datetime,timezone
             deadline=max(request_control.blocked_until(),request_control.retry_deadline(getattr(e.response,'headers',{}).get('Retry-After',''),datetime.now(timezone.utc).timestamp()))
             if deadline: s['retry_until']=datetime.fromtimestamp(deadline,timezone.utc).isoformat()
-        elif isinstance(e,sources.IdentityError): s['error']='Widersprüchliche Registerkennung. Der offene Eintrag wurde nicht gespeichert. Bitte die Registerzuordnung prüfen.'
-        elif isinstance(e,(requests.ConnectionError,requests.Timeout,ConnectionError)): s['error']='Internetverbindung unterbrochen oder Registerdienst nicht erreichbar. Bitte später manuell fortsetzen.'
+        elif isinstance(e,sources.IdentityError): s['error']='Ein Registereintrag konnte nicht eindeutig zugeordnet werden und wurde nicht gespeichert. Die bisherigen Ergebnisse bleiben erhalten.'
+        elif isinstance(e,(requests.ConnectionError,requests.Timeout,ConnectionError)): s['error']='Fundspace konnte den Registerdienst nicht erreichen. Du kannst den Abruf später fortsetzen.'
         elif code in (401,403): s['error']='Der Registerdienst verweigert den Zugriff. Bitte Einstellungen und Datenquelle prüfen.'
         elif isinstance(e,(OSError, core.sqlite3.Error, core.StorageError)): s['error']='Lokaler Schreibfehler. Bitte freien Speicherplatz und Schreibrechte prüfen.'
-        else: s['error']='Registerabruf fehlgeschlagen. Der offene Schritt wird beim manuellen Fortsetzen erneut versucht.'
+        else: s['error']='Der Registerabruf wurde unterbrochen. Du kannst den Abruf fortsetzen. Die bisherigen Ergebnisse bleiben erhalten.'
         core.checkpoint(p, s)
     finally:
         if config_token is not None: request_control.CONFIG.reset(config_token)
@@ -109,13 +109,23 @@ def _run(p,auth,stop):
 
 
 def safe_error(message):
+    previous_messages = {
+        'Widersprüchliche Registerkennung. Der offene Eintrag wurde nicht gespeichert. Bitte die Registerzuordnung prüfen.':
+            'Ein Registereintrag konnte nicht eindeutig zugeordnet werden und wurde nicht gespeichert. Die bisherigen Ergebnisse bleiben erhalten.',
+        'Internetverbindung unterbrochen oder Registerdienst nicht erreichbar. Bitte später manuell fortsetzen.':
+            'Fundspace konnte den Registerdienst nicht erreichen. Du kannst den Abruf später fortsetzen.',
+        'Registerabruf fehlgeschlagen. Der offene Schritt wird beim manuellen Fortsetzen erneut versucht.':
+            'Der Registerabruf wurde unterbrochen. Du kannst den Abruf fortsetzen. Die bisherigen Ergebnisse bleiben erhalten.',
+    }
+    if isinstance(message, str) and message in previous_messages:
+        return previous_messages[message]
     allowed=(
         'Der Registerdienst ist ausgelastet. Beachte die Wartezeit des Anbieters und setze später manuell fort.',
         'Eine andere Registeranfrage läuft. Bitte später manuell fortsetzen.',
-        'Widersprüchliche Registerkennung. Der offene Eintrag wurde nicht gespeichert. Bitte die Registerzuordnung prüfen.',
-        'Internetverbindung unterbrochen oder Registerdienst nicht erreichbar. Bitte später manuell fortsetzen.',
+        'Ein Registereintrag konnte nicht eindeutig zugeordnet werden und wurde nicht gespeichert. Die bisherigen Ergebnisse bleiben erhalten.',
+        'Fundspace konnte den Registerdienst nicht erreichen. Du kannst den Abruf später fortsetzen.',
         'Der Registerdienst verweigert den Zugriff. Bitte Einstellungen und Datenquelle prüfen.',
         'Lokaler Schreibfehler. Bitte freien Speicherplatz und Schreibrechte prüfen.',
-        'Registerabruf fehlgeschlagen. Der offene Schritt wird beim manuellen Fortsetzen erneut versucht.'
+        'Der Registerabruf wurde unterbrochen. Du kannst den Abruf fortsetzen. Die bisherigen Ergebnisse bleiben erhalten.'
     )
-    return message if message in allowed else 'Der Download wurde unterbrochen. Deine bisherigen Ergebnisse bleiben erhalten. Bitte prüfe die Verbindung und setze später manuell fort.'
+    return message if message in allowed else 'Der Registerabruf wurde unterbrochen. Deine bisherigen Ergebnisse bleiben erhalten. Öffne die Recherche und versuche, den Abruf fortzusetzen.'

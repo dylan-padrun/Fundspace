@@ -7,7 +7,7 @@ import type { AppState } from './useAppState';
 
 type Props = Pick<AppState,
   | 'busy' | 'chosenJob' | 'jobId' | 'manual' | 'moveResearch' | 'navigate' | 'perform'
-  | 'profileId' | 'profiles' | 'query' | 'refresh' | 'resultMeta' | 'resultPage' | 'rows'
+  | 'profileId' | 'profiles' | 'query' | 'refresh' | 'resultMeta' | 'resultsStatus' | 'resultPage' | 'rows'
   | 'setManual' | 'setProfileId' | 'setQuery' | 'setResultPage' | 'researchesLoaded'
 >;
 
@@ -51,8 +51,8 @@ function ResearchCriteria({ job }: { job: Research }) {
         </div>
       </div>
       {counters && Object.keys(counters).length > 0 && (
-        <p>{counters.reused ?? 0} lokal wiederverwendet · {counters.not_matching ?? 0} nicht passend ·{' '}
-          {counters.missing ?? 0} nicht mehr verfügbar · {counters.review ?? 0} zu prüfen</p>
+        <p>{counters.reused ?? 0} aus gespeicherten Registerdaten übernommen · {counters.not_matching ?? 0} ausserhalb der Suchkriterien ·{' '}
+          {counters.missing ?? 0} nicht mehr verfügbar · {counters.review ?? 0} zur Prüfung zurückgestellt</p>
       )}
       <p>Die Registerdaten stammen aus LINDAS oder aus älteren Zefix-Abrufen.
         Die Registerabdeckung kann unvollständig sein. Die Excel-Datei weist die Herkunft je Eintrag aus.</p>
@@ -103,7 +103,7 @@ function ManualOrganization({ jobId, perform, setManual, busy }: Props) {
       <Field label="Rechtsform / Typ" name="form" />
       <Field label="Ort" name="town" />
       <Field label="Zweck / Tätigkeit" name="purpose" />
-      <Field label="Quelle" name="source" required />
+      <Field label="Quelle, z. B. Website oder Registerauszug" name="source" required />
       <div className="actions">
         <button type="button" onClick={() => setManual(false)}>Abbrechen</button>
         <button className="primary" disabled={busy}>Speichern</button>
@@ -114,8 +114,8 @@ function ManualOrganization({ jobId, perform, setManual, busy }: Props) {
 
 export function ResearchDetail(state: Props) {
   const { busy, chosenJob: job, jobId, manual, moveResearch, navigate, perform, profileId, profiles,
-    query, refresh, resultMeta, resultPage, rows, setManual, setProfileId, setQuery, setResultPage } = state;
-  if (!job) return <p role="status">{state.researchesLoaded ? 'Recherche wird geöffnet …' : 'Recherchen werden geladen …'}</p>;
+    query, refresh, resultMeta, resultsStatus, resultPage, rows, setManual, setProfileId, setQuery, setResultPage } = state;
+  if (!job) return <p role="status">{state.researchesLoaded ? 'Diese Recherche ist nicht mehr verfügbar. Kehre zu «Meine Recherchen» zurück.' : 'Recherchen werden geladen …'}</p>;
   if (job.status === 'Sicherung prüfen') {
     return <Card title={job.title}><p role="alert">Die Recherche konnte nicht gelesen werden. Bitte Sicherung prüfen.</p></Card>;
   }
@@ -173,8 +173,10 @@ export function ResearchDetail(state: Props) {
       {job.partial && (
         <p className="partial">
           {job.status === 'Downloadlimit erreicht'
-            ? 'Gewählter Umfang verarbeitet. Weitere passende Einträge können vorhanden sein.'
-            : 'Der gespeicherte Bestand kann unvollständig sein.'}
+            ? 'Die gewählte Anzahl wurde verarbeitet. Weitere Registereinträge können vorhanden sein.'
+            : running ? 'Die Liste zeigt die bisher gespeicherten Organisationen.'
+              : paused ? 'Der Abruf ist pausiert. Du kannst ihn mit «Abruf fortsetzen» fortsetzen.'
+              : 'Die Liste enthält den bisher gespeicherten Stand.'}
         </p>
       )}
       {job.error && <p className="notice warning" role="alert">{job.error}</p>}
@@ -189,11 +191,13 @@ export function ResearchDetail(state: Props) {
           <button aria-label="Suchen"><Icon name="research" /></button>
         </form>
       </div>
-      {query && <p role="status">{resultMeta.visible} Treffer · Excel enthält den gesamten gespeicherten Stand.</p>}
-      {job.missing_purpose ? <p>{job.missing_purpose} Organisationen ohne Zweckangabe.</p> : null}
-      {!rows.length ? <p>{query ? 'Keine Organisationen für diese Suche.' : job.saved ? 'Organisationen werden geladen …' :
-        'Noch keine Organisationen gespeichert.'}</p> : <Grid rows={rows} research />}
-      <PageControls page={resultPage} total={resultMeta.visible} onChange={setResultPage} />
+      {query && resultsStatus === 'ready' && <p role="status">{resultMeta.visible} Treffer · Excel enthält den gesamten gespeicherten Stand.</p>}
+      {job.missing_purpose ? <p>Bei {job.missing_purpose} {job.missing_purpose === 1 ? 'Organisation' : 'Organisationen'} fehlt eine Zweckangabe.</p> : null}
+      {resultsStatus === 'loading' ? <p role="status">Ergebnisse werden geladen …</p>
+        : resultsStatus === 'error' ? <p role="alert">Die Ergebnisse konnten nicht geladen werden.</p>
+        : rows.length ? <Grid rows={rows} research />
+        : <p>{query ? 'Keine Organisationen für diese Suche.' : 'Noch keine Organisationen gespeichert.'}</p>}
+      {resultsStatus === 'ready' && <PageControls page={resultPage} total={resultMeta.visible} onChange={setResultPage} />}
     </div>
   );
 }

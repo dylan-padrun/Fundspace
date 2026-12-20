@@ -9,14 +9,12 @@ type Props = Pick<
   | 'editZefix'
   | 'model'
   | 'models'
-  | 'openAICheck'
   | 'perform'
   | 'provider'
   | 'resetSearchSelection'
   | 'setEditZefix'
   | 'setModel'
   | 'setModels'
-  | 'setOpenAICheck'
   | 'settings'
 >;
 
@@ -27,29 +25,27 @@ export function renderSettingsPage(state: Props) {
     editZefix,
     model,
     models,
-    openAICheck,
     perform,
     provider,
     resetSearchSelection,
     setEditZefix,
     setModel,
     setModels,
-    setOpenAICheck,
     settings,
   } = state;
   return (
     <div className="settings">
       <Card icon="key" title="Zefix-Zugang">
         <p>
-          {settings?.zefix_user_saved ? 'Zugang hinterlegt' : 'Noch nicht eingerichtet'} ·{' '}
+          {settings?.zefix_user_saved ? 'Zefix-Zugang gespeichert' : 'Noch nicht eingerichtet'} ·{' '}
           {settings?.connection?.date
-            ? `Letzte Prüfung ${settings.connection.ok ? 'erfolgreich' : 'fehlgeschlagen'} · ${dateLabel(settings.connection.date)}`
+            ? `Zuletzt geprüft am ${dateLabel(settings.connection.date)} · ${settings.connection.ok ? 'Verbindung erfolgreich' : 'Verbindung fehlgeschlagen'}`
             : 'Verbindung noch nicht geprüft'}
         </p>
         {catalogs?.catalogs?.date && (
-          <p>Amtliche Auswahllisten geladen · {dateLabel(catalogs.catalogs.date)}</p>
+          <p>Gemeinden und Rechtsformen geladen · {dateLabel(catalogs.catalogs.date)}</p>
         )}
-        <p>Fundspace prüft den Zugang bei Zefix. Das Laden der amtlichen Gemeinden und Rechtsformen setzt deine Auswahl im Rechercheentwurf zurück.</p>
+        <p>Beim Laden von Gemeinden und Rechtsformen wird deine Auswahl in einem offenen Rechercheentwurf zurückgesetzt.</p>
         {editZefix || !settings?.zefix_user_saved ? (
           <form
             onSubmit={(e) => {
@@ -93,7 +89,7 @@ export function renderSettingsPage(state: Props) {
                 })
               }
             >
-              Amtliche Auswahllisten aktualisieren
+              Gemeinden und Rechtsformen aktualisieren
             </button>
             <button onClick={() => setEditZefix(true)}>Zugang ändern</button>
           </div>
@@ -105,7 +101,6 @@ export function renderSettingsPage(state: Props) {
           <select
             value={provider}
             onChange={(e) => {
-              setOpenAICheck('');
               setModels([]);
               setModel('');
               void perform('Anbieter gespeichert', () =>
@@ -116,8 +111,8 @@ export function renderSettingsPage(state: Props) {
               );
             }}
           >
-            <option value="ollama">Ollama · lokal</option>
-            <option value="openai">OpenAI · extern</option>
+            <option value="ollama">Ollama · auf diesem Gerät</option>
+            <option value="openai">OpenAI · über die API</option>
           </select>
         </label>
         {provider === 'ollama' ? (
@@ -132,16 +127,19 @@ export function renderSettingsPage(state: Props) {
                       ? x.selected.name
                       : x.models[0]?.name || '',
                   );
+                  if (!x.models.length) {
+                    throw new Error('Keine geeigneten lokalen Modelle gefunden. Prüfe, ob Ollama läuft und ein Textmodell installiert ist.');
+                  }
                   return x;
                 })
               }
             >
-              Installierte Modelle laden
+              Lokal installierte Modelle anzeigen
             </button>
             <label>
               Modell
               <select disabled={!models.length} value={model} onChange={(e) => setModel(e.target.value)}>
-                {!models.length && <option value={model}>{model || 'Zuerst Modelle laden'}</option>}
+                {!models.length && <option value={model}>{model || 'Zuerst lokale Modelle anzeigen'}</option>}
                 {models.map((m) => (
                   <option key={m.name}>{m.name}</option>
                 ))}
@@ -172,16 +170,14 @@ export function renderSettingsPage(state: Props) {
             <button
               disabled={!settings?.openai_key_saved || busy}
               onClick={() =>
-                void perform('OpenAI-Modellzugriff geprüft', async () => {
+                void perform('Dein OpenAI-Projekt kann das ausgewählte Modell verwenden.', async () => {
                   const result = await request<any>('/settings/openai-check', { method: 'POST' });
-                  setOpenAICheck('Das API-Projekt hat Zugriff auf das Modell.');
                   return result;
                 })
               }
             >
               Modellzugriff prüfen
             </button>
-            {openAICheck && <p role="status">{openAICheck}</p>}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -210,8 +206,9 @@ export function renderSettingsPage(state: Props) {
       </Card>
       <Card icon="database" title="Lokale Daten">
         <p>Fundspace speichert Arbeitsstände und Profile lokal auf diesem Gerät.</p>
+        <p>Datenordner</p>
         <code className="path">{settings?.data_folder}</code>
-        <p>Passwörter bleiben im System-Schlüsselbund.</p>
+        <p>Zefix-Passwort und OpenAI-Schlüssel werden in der Windows-Anmeldeinformationsverwaltung gespeichert.</p>
       </Card>
     </div>
   );

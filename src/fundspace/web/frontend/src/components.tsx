@@ -90,13 +90,13 @@ export function PageControls({
   return (
     <nav className="pagination" aria-label="Ergebnisseiten">
       <button disabled={page === 0} onClick={() => onChange(page - 1)}>
-        <Icon name="back" size={17} /> Zurück
+        <Icon name="back" size={17} /> Vorherige Seite
       </button>
       <span>
         Seite {page + 1} von {pages} · {total} Treffer
       </span>
       <button disabled={page + 1 >= pages} onClick={() => onChange(page + 1)}>
-        Vor <Icon name="arrow" size={17} />
+        Nächste Seite <Icon name="arrow" size={17} />
       </button>
     </nav>
   );

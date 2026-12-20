@@ -19,7 +19,13 @@ export type Research = {
   missing_purpose?: number;
   request_state?: { phase: string; until: number; seconds: number } | null;
 };
-export type Profile = { id: string; name: string; version: string; has_text: boolean };
+export type Profile = {
+  id: string;
+  name: string;
+  version: string;
+  assessment_problem: string | null;
+  documents: Array<{ id: string; name: string }>;
+};
 export type Catalogs = {
   ready: boolean;
   catalogs: {
@@ -60,7 +66,14 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
       throw new Error('Der laufende Fundspace-Server unterstützt die Archivfunktion nicht. Beende Fundspace und starte es aus dem aktualisierten Ordner neu.');
     }
     const data = await response.json().catch(() => ({}));
-    throw new Error(data.detail || 'Die Anfrage konnte nicht abgeschlossen werden.');
+    if (typeof data?.detail === 'string' && data.detail) throw new Error(data.detail);
+    if (path.startsWith('/profiles') && response.status === 422) {
+      throw new Error('Prüfe den Vereinsnamen und wähle ein lesbares Bewertungs-PDF aus.');
+    }
+    if (path === '/researches' || path === '/research-count') {
+      throw new Error('Prüfe die Gemeinden, Rechtsformen und den gewählten Umfang.');
+    }
+    throw new Error('Die Aktion konnte nicht abgeschlossen werden. Prüfe deine Eingaben oder lade die Seite erneut.');
   }
   if (response.headers.get('content-type')?.includes('spreadsheet')) {
     const blob = await response.blob();

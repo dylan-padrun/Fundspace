@@ -21,7 +21,7 @@ async function main() {
   await page.goto('http://127.0.0.1:8765');
   const entry = page.locator('.research-list tbody button');
   await entry.waitFor();
-  await page.getByText('Nicht geladen: Einstellungen.').waitFor();
+  await page.getByText('Fundspace konnte folgende Bereiche nicht laden: Einstellungen.').waitFor();
   const partialLoadSurvived = await entry.count() === 1;
   await page.keyboard.press('Tab');
   const keyboardReachedControl = await page.evaluate(() => {
@@ -30,10 +30,11 @@ async function main() {
       active.getBoundingClientRect().width > 0 && getComputedStyle(active).outlineStyle !== 'none';
   });
   await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   const keyboardReachedAnalysis = await page.evaluate(() => document.activeElement?.textContent?.trim() === 'KI-Bewertungen');
   await page.keyboard.press('Enter');
   await page.getByRole('heading', { name: 'KI-Bewertungen' }).waitFor();
-  await page.getByRole('button', { name: 'Recherche', exact: true }).click();
+  await page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Meine Recherchen', exact: true }).click();
   await page.unroute('**/api/settings');
 
   const layouts = [];
@@ -66,10 +67,10 @@ async function main() {
   await page.keyboard.press('Enter');
   const keyboardSkippedList = await page.evaluate(() => document.activeElement?.id === 'wizard-actions');
   await page.getByRole('button', { name: 'Zu den Rechtsformen' }).click();
-  await page.getByRole('button', { name: 'Meine Recherchen' }).click();
+  await page.locator('main').getByRole('button', { name: 'Meine Recherchen', exact: true }).click();
   await page.getByRole('button', { name: 'Entwurf fortsetzen' }).click();
   await page.getByRole('heading', { name: /Welche Rechtsformen/ }).waitFor();
-  await page.getByRole('button', { name: 'Meine Recherchen' }).click();
+  await page.locator('main').getByRole('button', { name: 'Meine Recherchen', exact: true }).click();
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   await entry.focus();
@@ -96,7 +97,7 @@ async function main() {
 
   await page.getByRole('button', { name: 'Einstellungen' }).click();
   await page.getByRole('combobox', { name: 'Modell', exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Installierte Modelle laden' }).click();
+  await page.getByRole('button', { name: 'Lokal installierte Modelle anzeigen' }).click();
   await page.getByRole('combobox', { name: 'Modell', exact: true }).selectOption('synthetic:two');
   await page.getByRole('button', { name: 'Modell speichern' }).click();
   await page.getByText('Modell gespeichert').waitFor();
@@ -106,15 +107,15 @@ async function main() {
   await page.getByRole('button', { name: 'KI-Bewertungen' }).click();
   await page.getByLabel('Recherche').selectOption({ index: 1 });
   await page.getByLabel('Vereinsprofil').selectOption('synthetic-profile');
-  await page.getByText('OpenAI erhält beim Start', { exact: false }).waitFor();
+  await page.getByText('OpenAI erhält für die Bewertung', { exact: false }).waitFor();
   const assessmentStarted = page.waitForResponse((response) =>
     response.url().endsWith('/api/assessments') && response.request().method() === 'POST' && response.ok());
   await page.getByRole('button', { name: 'Mit OpenAI bewerten' }).click();
   await assessmentStarted;
-  await page.getByText('1 Bewertungen gespeichert', { exact: false }).waitFor({ timeout: 10000 });
+  await page.getByText('1 Bewertung gespeichert', { exact: false }).waitFor({ timeout: 10000 });
 
   const downloadPromise = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'Bewertete Excel herunterladen' }).click();
+  await page.getByRole('button', { name: 'Recherche mit KI-Bewertungen als Excel exportieren' }).click();
   const download = await downloadPromise;
   await download.saveAs('/tmp/fundspace-browser-rated.xlsx');
 

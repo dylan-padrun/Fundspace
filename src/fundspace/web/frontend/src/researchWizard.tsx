@@ -81,7 +81,7 @@ export function renderResearchWizard(state: Props) {
     forms = catalogs?.catalogs.forms || [];
   if (!catalogs?.ready)
     return (
-      <Card title="Amtliche Auswahllisten laden">
+      <Card title="Gemeinden und Rechtsformen laden">
         <p>Fundspace verwendet deinen Zefix-Zugang, um amtliche Gemeinden und Rechtsformen zu laden.</p>
         <form
           onSubmit={(e) => {
@@ -97,7 +97,7 @@ export function renderResearchWizard(state: Props) {
         >
           <Field label="Zefix-Benutzername" name="user" />
           <Field label="Zefix-Passwort" name="password" type="password" />
-          <button className="primary">Verbinden und Auswahllisten laden</button>
+          <button className="primary">Verbinden und Listen laden</button>
         </form>
       </Card>
     );
@@ -105,7 +105,7 @@ export function renderResearchWizard(state: Props) {
   const questions = [
     'Wo sollen die Organisationen ihren Sitz haben?',
     'Welche Rechtsformen kommen infrage?',
-    'Wie viele Registereinträge passen?',
+    'Wie viele Registereinträge gibt es für deine Auswahl?',
     'Wie viele Einträge möchtest du verarbeiten?',
     'Stimmen deine Angaben?',
   ];
@@ -171,8 +171,7 @@ export function renderResearchWizard(state: Props) {
         )}
         {step === 1 && (
           <>
-            <p>Wähle mindestens eine amtliche Rechtsform für {selectedTowns.length > 5
-              ? `die ${selectedTowns.length} gewählten Gemeinden` : townNames}.</p>
+            <p>Wähle mindestens eine Rechtsform, zum Beispiel Stiftung oder Verein.</p>
             <CatalogPicker forms options={forms.map((form) => ({ id: form.uid, name: formName(form) }))}
               selected={formIds} query={formQuery} search={setFormQuery}
               change={(ids) => { setFormIds(ids); invalidate(); }} />
@@ -180,14 +179,14 @@ export function renderResearchWizard(state: Props) {
         )}
         {step === 2 && (
           <>
-            <p>LINDAS zählt auf Anfrage die aktiven Einträge für deine Auswahl. Die Registerquelle kann Lücken enthalten.</p>
+            <p>Fundspace zählt bei LINDAS, einer Quelle für Schweizer Registerdaten, die aktiven Einträge für deine Gemeinden und Rechtsformen.</p>
             <div className="selection-summary">
               <div><b>Gemeinden</b>{townNames}</div>
               <div><b>Rechtsformen</b>{formNames}</div>
               <button className="link" disabled={busy} onClick={() => setStep(0)}>Auswahl ändern</button>
             </div>
             <div className="field">
-              <label htmlFor="speed">Abrufabstand</label>
+              <label htmlFor="speed">Wartezeit zwischen Registeranfragen</label>
               <select
                 id="speed"
                 disabled={busy}
@@ -204,7 +203,7 @@ export function renderResearchWizard(state: Props) {
               </select>
               {speed === 'custom' && (
                 <label>
-                  Sekunden
+                  Wartezeit in Sekunden
                   <input
                     type="number"
                     min="5"
@@ -218,14 +217,15 @@ export function renderResearchWizard(state: Props) {
                   />
                 </label>
               )}
+              {!validSpeed && <p role="alert">Wähle eine ganze Zahl zwischen 5 und 120 Sekunden.</p>}
             </div>
             <div className="count-result" role="status">
               {count === null && !state.notice && (busy ? 'Zählung läuft …' : 'Beim Zählen sendet Fundspace die Gemeinden und Rechtsformen an LINDAS. Der Import beginnt erst nach deiner Bestätigung.')}
               {count === null && state.notice && 'Zählung ausstehend. Prüfe die Meldung oben und versuche es erneut.'}
-              {count === 0 && 'Keine passenden Registereinträge. Ändere die Auswahl und zähle erneut.'}
+              {count === 0 && 'Keine Registereinträge für diese Auswahl gefunden. Ändere Gemeinden oder Rechtsformen und zähle erneut.'}
               {count !== null && count > 0 && (
                 <>
-                  <strong>{count} passende Registereinträge</strong>
+                  <strong>{count} {count === 1 ? 'Registereintrag gefunden' : 'Registereinträge gefunden'}</strong>
                   <button className="link" disabled={busy} onClick={countEntries}>Neu zählen</button>
                 </>
               )}
@@ -235,20 +235,20 @@ export function renderResearchWizard(state: Props) {
         {step === 3 && (
           <>
             <p>{count === 1 ? 'Der einzige passende Registereintrag wird verarbeitet.' :
-              `LINDAS hat ${count} passende Registereinträge gezählt.`}</p>
+              `LINDAS hat ${count} {count === 1 ? 'Registereintrag gefunden' : 'Registereinträge gefunden'} gezählt.`}</p>
             {count !== 1 && (
               <>
                 <div className="scope">
                   <label><input type="radio" name="scope" checked={!allEntries}
-                    onChange={() => setAllEntries(false)} />Anzahl begrenzen</label>
-                  <label>Maximal zu verarbeitende Registereinträge
+                    onChange={() => setAllEntries(false)} />Nur einen Teil abrufen</label>
+                  <label>Maximale Anzahl Einträge
                     <input type="number" min="1" max={count ?? 1} value={limit} disabled={allEntries}
                       onChange={(e) => setLimit(e.target.value)} />
                   </label>
                   {!validAmount && <p role="alert">Wähle eine ganze Zahl zwischen 1 und {count}.</p>}
                 </div>
                 <label className="scope"><input type="radio" name="scope" checked={allEntries}
-                  onChange={() => setAllEntries(true)} />Alle {count} Einträge verarbeiten</label>
+                  onChange={() => setAllEntries(true)} />Alle {count} Einträge abrufen</label>
               </>
             )}
             <p>Mehrere Einträge können zur selben Organisation gehören. Deine Liste kann deshalb kürzer sein.</p>
@@ -256,14 +256,14 @@ export function renderResearchWizard(state: Props) {
         )}
         {step === 4 && (
           <>
-            <p>Prüfe die Gemeinden und den Umfang. Erst mit «Recherche starten» beginnt der Abruf.</p>
+            <p>Prüfe die Angaben unten. Mit «Recherche starten» ruft Fundspace die Einträge bei LINDAS ab und speichert die Ergebnisse auf diesem Gerät. Du kannst den Abruf pausieren.</p>
             <dl className="confirmation">
               {([
                 ['Gemeinden', townNames, 0],
                 ['Rechtsformen', formNames, 1],
                 ['Registertreffer', count, 2],
                 ['Umfang', amount === 1 ? 'Ein Eintrag' : `Höchstens ${amount} Einträge`, 3],
-                ['Abrufabstand', `${speed === 'custom' ? customSeconds : speed} Sekunden`, 2],
+                ['Wartezeit zwischen Anfragen', `${speed === 'custom' ? customSeconds : speed} Sekunden`, 2],
               ] as const).map(([label, value, target]) => (
                 <div key={label}>
                   <dt>{label}</dt>
@@ -273,8 +273,7 @@ export function renderResearchWizard(state: Props) {
                 </div>
               ))}
             </dl>
-            <p>Fundspace fragt die ausgewählten Registereinträge bei LINDAS ab und speichert die Ergebnisse lokal.
-              Du kannst den Abruf pausieren. Die Registerquelle kann Lücken enthalten.</p>
+            <p>Die Registerquelle kann Lücken enthalten.</p>
           </>
         )}
         <div className="actions" tabIndex={-1} id="wizard-actions">

@@ -49,7 +49,7 @@ function StartActions({ busy, navigate, resetSearchSelection, step, townIds }: P
           resetSearchSelection();
           navigate('Neue Recherche');
         }}>
-          Auswahl zurücksetzen
+          Neu beginnen
         </button>
       )}
       <button className="primary" disabled={busy} onClick={() => navigate('Neue Recherche')}>
@@ -100,7 +100,7 @@ function CollectionToolbar({
             onChange={(event) => setListSort(event.target.value)}>
             <option value="newest">Neueste zuerst</option>
             <option value="oldest">Älteste zuerst</option>
-            <option value="name">Nach Gemeinde</option>
+            <option value="name">Nach Recherchetitel</option>
           </select>
         )}
         {(researchQuery || statusFilter !== 'Alle Status') && (
@@ -184,7 +184,7 @@ export function ResearchOverview(state: Props) {
           <CollectionToolbar {...state} jobs={collection} />
           {!visible.length ? (
             <div className="empty">
-              <h2>{!collection.length ? (archiveOpen ? 'Das Archiv ist leer' : 'Alle Recherchen sind im Archiv') : 'Keine passende Recherche'}</h2>
+              <h2>{!collection.length ? (archiveOpen ? 'Das Archiv ist leer' : 'Alle Recherchen sind im Archiv') : 'Keine Recherche entspricht deiner Suche oder dem gewählten Status'}</h2>
             </div>
           ) : researchView === 'map' ? (
             <Suspense fallback={<p>Karte wird geladen …</p>}>
@@ -216,7 +216,7 @@ export function ResearchOverview(state: Props) {
                         </button>
                       </td>
                       <td id={'info-' + job.id}>{job.date}</td>
-                      <td><Status value={job.status} />{job.partial && job.status === 'Downloadlimit erreicht' && <small>Gewählter Umfang verarbeitet</small>}</td>
+                      <td><Status value={job.status} />{job.partial && job.status === 'Downloadlimit erreicht' && <small>Die gewählte Anzahl wurde verarbeitet.</small>}</td>
                       <td>
                         <span>{job.saved.toLocaleString('de-CH')}<span className="saved-label"> gespeichert</span></span>
                         <Icon name="arrow" size={18} />
@@ -226,9 +226,9 @@ export function ResearchOverview(state: Props) {
                 </tbody>
               </table>
               <nav className="research-pagination" aria-label="Seiten der Rechercheliste">
-                {pages > 1 && <button disabled={!page} onClick={() => changePage(page - 1)}>Zurück</button>}
+                {pages > 1 && <button disabled={!page} onClick={() => changePage(page - 1)}>Vorherige Seite</button>}
                 <span role="status">{start + 1}–{Math.min(start + pageSize, visible.length)} von {visible.length} {visible.length === 1 ? 'Recherche' : 'Recherchen'}</span>
-                {pages > 1 && <button disabled={page + 1 >= pages} onClick={() => changePage(page + 1)}>Vor</button>}
+                {pages > 1 && <button disabled={page + 1 >= pages} onClick={() => changePage(page + 1)}>Nächste Seite</button>}
               </nav>
             </>
           )}

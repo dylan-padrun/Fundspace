@@ -27,6 +27,7 @@ export function useAppState() {
   const [jobId, setJobId] = useState(''),
     [profileId, setProfileId] = useState(''),
     [rows, setRows] = useState<Result[]>([]),
+    [resultsStatus, setResultsStatus] = useState<'loading' | 'ready' | 'error'>('loading'),
     [resultMeta, setResultMeta] = useState({ total: 0, visible: 0 }),
     [resultPage, setResultPage] = useState(0),
     [query, setQuery] = useState(''),
@@ -55,13 +56,13 @@ export function useAppState() {
     [settings, setSettings] = useState<any>(null),
     [editZefix, setEditZefix] = useState(false);
   const [editingProfile, setEditingProfile] = useState<Profile | null>(null);
-  const [openAICheck, setOpenAICheck] = useState('');
   const [revision, reload] = useState(0);
   const refresh = () => reload((n) => n + 1);
   const analysisPage = page === 'KI-Bewertungen';
   const search = analysisPage ? '' : query;
   useLayoutEffect(() => {
     setRows([]);
+    setResultsStatus('loading');
     setResultMeta({ total: 0, visible: 0 });
     setAssessmentSummary(null);
   }, [jobId, profileId, page, search, resultPage]);
@@ -93,8 +94,7 @@ export function useAppState() {
       } else errors.push('Einstellungen');
       if (a.status === 'fulfilled') setAssessment(a.value);
       else errors.push('Bewertungsstatus');
-      if (errors.length) setNotice(`Nicht geladen: ${errors.join(', ')}.`);
-      else setNotice('');
+      if (errors.length) setNotice(`Fundspace konnte folgende Bereiche nicht laden: ${errors.join(', ')}. Lade die Seite erneut.`);
       if (!jobId || (page !== 'Recherche' && !(analysisPage && profileId))) return;
       const path = '/researches/' + jobId;
       const params = new URLSearchParams({ q: search, offset: String(resultPage * 50), page_size: '50' });
@@ -110,13 +110,20 @@ export function useAppState() {
       if (!current) return;
       if (result.status === 'fulfilled') {
         setRows(result.value.rows);
+        setResultsStatus('ready');
         setResultMeta({ total: result.value.total, visible: result.value.visible });
-      } else setNotice('Die Organisationen konnten nicht geladen werden.');
+      } else {
+        setRows([]);
+        setResultsStatus('error');
+      }
       if (summary.status === 'fulfilled') setAssessmentSummary(summary.value);
       else setNotice('Die Bewertungsübersicht konnte nicht geladen werden.');
     }
     void load().catch((e) => {
-      if (current) setNotice(e.message);
+      if (current) {
+        setResultsStatus('error');
+        setNotice(e.message);
+      }
     });
     return () => {
       current = false;
@@ -162,8 +169,7 @@ export function useAppState() {
     setNotice('');
     try {
       const result = await fn();
-      if (result?.status) setNotice(result.status);
-      else setNotice(label);
+      setNotice(label);
       refresh();
       return result;
     } catch (e) {
@@ -201,6 +207,15 @@ export function useAppState() {
     remember();
     setResultPage(0);
     show(destination);
+  }
+
+  function goHome() {
+    if (!archiveOpen) return navigate('Meine Recherchen');
+    remember();
+    setArchiveOpen(false);
+    resetOverviewFilters();
+    setResultPage(0);
+    show('Meine Recherchen');
   }
 
   function setResearchView(next: Visit['researchView']) {
@@ -280,6 +295,10 @@ export function useAppState() {
   function switchArchive() {
     remember();
     setArchiveOpen(!archiveOpen);
+    resetOverviewFilters();
+  }
+
+  function resetOverviewFilters() {
     setMapPlace(undefined);
     setStatusFilter('Alle Status');
     setResearchQuery('');
@@ -333,12 +352,12 @@ export function useAppState() {
     model,
     models,
     navigate,
+    goHome,
     canBack: past.length > 0 && !busy,
     canForward: future.length > 0 && !busy,
     goBack: () => travel(true),
     goForward: () => travel(false),
     notice,
-    openAICheck,
     openResearch,
     page,
     perform,
@@ -352,6 +371,7 @@ export function useAppState() {
     researchView,
     resetSearchSelection,
     resultMeta,
+    resultsStatus,
     resultPage,
     rows,
     setAssessmentSummary,
@@ -368,7 +388,6 @@ export function useAppState() {
     setManual,
     setModel,
     setModels,
-    setOpenAICheck,
     setProfileId,
     setQuery,
     mapPlace,

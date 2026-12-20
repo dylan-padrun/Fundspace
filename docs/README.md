@@ -6,7 +6,7 @@ Starte unter Windows `Starten.bat` und öffne [Fundspace im Browser](http://127.
 
 ## Oberfläche und Navigation
 
-Du startest auf **Meine Recherchen**. Die Kopfzeile mit Logo und Navigation bleibt beim Scrollen sichtbar. Oben wechselst du zwischen Recherche, KI-Bewertungen, Vereinsprofilen und Einstellungen. Die lokale Konfiguration und die Version findest du am Seitenende. «Zefix-Zugang hinterlegt» sagt aus, dass Zugangsdaten gespeichert sind. Den aktuellen Verbindungsstatus prüfst du in den Einstellungen.
+Du startest auf **Meine Recherchen**. Die Kopfzeile mit Logo und Navigation bleibt beim Scrollen sichtbar. Über das Fundspace-Logo kommst du jederzeit zurück zur Startansicht «Meine Recherchen». Oben wechselst du zwischen Recherche, KI-Bewertungen, Vereinsprofilen und Einstellungen. Die lokale Konfiguration und die Version findest du am Seitenende. «Zefix-Zugang gespeichert» sagt aus, dass Zugangsdaten gespeichert sind. Den aktuellen Verbindungsstatus prüfst du in den Einstellungen.
 
 Mit **Zurück** und **Vor** in der Kopfzeile wechselst du zwischen den zuletzt besuchten Seiten und Ansichten. Bei mittlerer Breite erscheinen die beiden Schaltflächen als Pfeile. Der Verlauf gilt für das geöffnete Fenster bis zum Neuladen. Er merkt sich beispielsweise die gefilterte Übersicht, die auf der Karte gewählte Gemeinde und die Ergebnisseite. Eine neue Seitenwahl ersetzt den bisherigen Vorwärtspfad.
 
@@ -48,7 +48,7 @@ Die Ergebnisliste zeigt Organisation, Rechtsform / Typ, Ort und Zweck / Tätigke
 
 **Organisation ergänzen** und **Archivieren** sind ebenfalls rechts beim Recherchetitel sichtbar, sobald die jeweilige Aktion möglich ist. Zum Wiederherstellen öffnest du **Archiv**, wählst die Recherche und klickst auf **Wiederherstellen**. Ergebnisse und Bewertungen bleiben erhalten. Während eines Registerabrufs oder KI-Laufs sind Änderungen am Archiv gesperrt. Auf schmalen Fenstern stehen die Aktionen unter den Rechercheangaben.
 
-Recherche und KI-Bewertungen zeigen bis zu 50 Organisationen pro Ergebnisseite. Mit **Zurück** und **Vor** unter den Ergebnissen wechselst du die Seite. In schmalen Fenstern erscheinen die Felder pro Organisation als beschriftete Blöcke.
+Recherche und KI-Bewertungen zeigen bis zu 50 Organisationen pro Ergebnisseite. Mit **Vorherige Seite** und **Nächste Seite** unter den Ergebnissen wechselst du die Seite. In schmalen Fenstern erscheinen die Felder pro Organisation als beschriftete Blöcke.
 
 ### Karte
 
@@ -63,9 +63,13 @@ Die Anwendung lädt die vereinfachten Kartendaten lokal. Quelle ©swisstopo, [sw
 
 ## Vereinsprofile und KI-Bewertungen
 
-Unter Vereinsprofile einen Namen und ein textlesbares PDF hinterlegen oder ein vorhandenes Profil ersetzen. PDF-Änderungen machen betroffene Bewertungen veraltet, andere Vereinsprofile bleiben getrennt. Gescannte oder verschlüsselte PDFs werden nicht automatisch per OCR verarbeitet.
+Unter **Vereinsprofile** einen Namen und ein kurzes PDF mit auswählbarem Text hinterlegen. Fasse darin Zweck, Zielgruppen, Tätigkeiten, Wirkungsgebiet und Finanzierungsbedarf zusammen. Ist das PDF zu lang, bittet Fundspace direkt beim Upload um eine kürzere Fassung. Gescannte PDFs werden nicht automatisch per OCR verarbeitet.
 
-Unter **KI-Bewertungen** wählst du eine gespeicherte Recherche, ein Vereinsprofil und den Umfang auf derselben Seite. Voreingestellt sind unbewertete Organisationen. Du kannst auch alle, nur veraltete oder nur fehlgeschlagene Fälle wählen. Ergebnisse und Excel-Download erscheinen direkt nach der Auswahl. Ein neuer Lauf beginnt erst mit der Startschaltfläche. Die Auswahl bleibt für weitere Läufe erhalten. Während der Bewertung siehst du den Fortschritt auf der Seite. Der Lauf lässt sich nicht pausieren. Einzelne ungültige Antworten werden kontrolliert behandelt; bei Systemfehlern bleibt der bisherige Stand erhalten.
+Wenn ein bestehendes Profil mehrere PDFs enthält, wähle eines davon für die Bewertung oder lade eine neue Zusammenfassung hoch. Frühere Profilversionen, PDF-Dateien und Bewertungen bleiben erhalten. Ein Wechsel der Bewertungsgrundlage kann frühere Bewertungen veralten lassen.
+
+Unter **KI-Bewertungen** wählst du eine gespeicherte Recherche, ein Vereinsprofil und den Umfang auf derselben Seite. Voreingestellt sind unbewertete Organisationen. Du kannst auch alle, nur veraltete oder nur fehlgeschlagene Fälle wählen. Ergebnisse erscheinen nach dem Laden. **Recherche mit KI-Bewertungen als Excel exportieren** enthält alle gespeicherten Organisationen mit ihrem Bewertungsstand. Ein neuer Lauf beginnt erst mit der Startschaltfläche. Die Auswahl bleibt für weitere Läufe erhalten. Während der Bewertung siehst du den Fortschritt auf der Seite. Der Lauf lässt sich nicht pausieren. Einzelne ungültige Antworten werden kontrolliert behandelt; bei Systemfehlern bleibt der bisherige Stand erhalten.
+
+Die Bewertungsübersicht zeigt bei unbewerteten Recherchen, wie viele Organisationen noch auf eine Bewertung warten. Sobald aktuelle Ergebnisse vorliegen, erscheinen die drei fachlichen Kategorien mit ihrer Verteilung. Veraltete und fehlgeschlagene Bewertungen werden nur angezeigt, wenn es solche Fälle gibt.
 
 Drei fachliche Kategorien: Geeignet, Weitere Abklärung erforderlich, Nicht geeignet. Technische Zustände: Nicht bewertet, Bewertung fehlgeschlagen, Bewertung veraltet. Keine Punkte. Begründung maximal zwei kurze Sätze (320 Zeichen); bei weiterer Abklärung zusätzlich eine konkrete Prüfhandlung (240 Zeichen). Ein regionaler Bezug kann ein plausibler Ansatz sein, aber der Sitz belegt kein Fördergebiet oder Förderengagement. Eignung bedeutet Kontaktpriorität, keine Förderzusage. Die KI interpretiert das gesamte Vereinsprofil und den vollständigen Zweck. Nur eindeutig deklarierte Ausschlüsse (`Ausschluss: <vollständiger Zweck>`) mit vollständiger normalisierter Übereinstimmung werden lokal entschieden; allgemeine Ethikregeln und mehrdeutige Zwecke bleiben Aufgabe der KI.
 
@@ -80,10 +84,10 @@ Veraltete Bewertungen bleiben gespeichert. Mit «Nur veraltete Bewertungen» kan
 
 1. Unter **Einstellungen → KI-Anbieter** OpenAI API auswählen.
 2. Einen [API-Schlüssel für dein OpenAI-Projekt](https://platform.openai.com/api-keys) mit **Schlüssel sicher speichern** hinterlegen. Die API wird über das API-Projekt abgerechnet. Mit **Modellzugriff prüfen** lässt sich der Zugriff ohne Bewertungsdaten prüfen.
-3. Unter **Vereinsprofile** ein textlesbares Vereins-PDF ohne sensible Daten hinterlegen.
+3. Unter **Vereinsprofile** ein textlesbares Bewertungs-PDF ohne sensible Daten hinterlegen.
 4. Die Seite **KI-Bewertungen** öffnen. Die angezeigte Anzahl prüfen und den Hinweis zur Datenübermittlung beachten und **Mit OpenAI bewerten** wählen. Pro Lauf werden höchstens zehn Organisationen bewertet. Für grössere Listen kannst du danach «Nur unbewertete Organisationen» wählen.
 
-Verwende ein PDF ohne sensible Informationen. Je nach Projekteinstellungen können Daten für Modelltraining verwendet werden. Beim Start sendet Fundspace den aus dem Vereins-PDF ausgelesenen Text sowie Name, Rechtsform, Ort und Zweck der angezeigten Organisationen. Das PDF, private Notizen und Registerrohdaten bleiben lokal. Einzelheiten zu möglichen Aufbewahrungsfristen stehen in den [OpenAI-Datenkontrollen](https://developers.openai.com/api/docs/guides/your-data).
+Verwende ein PDF ohne sensible Informationen. Je nach Projekteinstellungen können Daten für Modelltraining verwendet werden. Beim Start sendet Fundspace den aus dem Bewertungs-PDF ausgelesenen Text sowie Name, Rechtsform, Ort und Zweck der angezeigten Organisationen. Bei neueren Profilen wird auch der Dateiname des PDFs übertragen. Die PDF-Dateien, private Notizen und Registerrohdaten bleiben lokal. Einzelheiten zu möglichen Aufbewahrungsfristen stehen in den [OpenAI-Datenkontrollen](https://developers.openai.com/api/docs/guides/your-data).
 
 ## Excel und Datenhaltung
 

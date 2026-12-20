@@ -22,14 +22,22 @@
   background: var(--canvas);
   border-bottom: 1px solid var(--line);
 }
-.brand {
+button.brand {
+  justify-self: start;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
   display: flex;
   align-items: center;
+  gap: 12px;
   font: 800 29px/1 var(--heading);
   letter-spacing: -.035em;
 }
-.brand svg { margin-right: 12px; }
-.brand span { color: #60a5fa; }
+button.brand:hover:not(:disabled) { background: transparent; }
+.brand svg { flex: none; }
+.brand-wordmark { white-space: nowrap; }
+.brand-wordmark span { color: #60a5fa; }
 @media (prefers-reduced-motion: no-preference) {
   @keyframes first-layer {
     0% { opacity: 0; transform: translate(-20px, 14px); }
@@ -150,6 +158,7 @@ footer small { margin-left: auto; font-size: inherit; }
 }
 @media (max-width: 1080px) {
   .topbar { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 10px; }
+  button.brand { justify-self: center; }
   .history { justify-self: center; }
   .history span { display: inline; }
   .history button { width: auto; padding-inline: 14px; }
